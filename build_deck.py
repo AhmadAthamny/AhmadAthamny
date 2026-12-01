@@ -25,6 +25,7 @@ from matplotlib.patches import (  # noqa: E402
     Wedge,
     Arc,
 )
+from PIL import Image, ImageDraw  # noqa: E402
 from pptx import Presentation  # noqa: E402
 from pptx.dml.color import RGBColor  # noqa: E402
 from pptx.enum.shapes import MSO_SHAPE  # noqa: E402
@@ -34,6 +35,8 @@ from pptx.util import Inches, Pt  # noqa: E402
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "assets"
 OUTPUT = ROOT / "Sightline_AI_Pitch.pptx"
+PHOTOS = ASSETS / "photos"          # raw AI renders from generate_images.py (optional)
+PROCESSED = ASSETS / "processed"    # cropped / faded versions placed on slides
 
 # ---------------------------------------------------------------- palette --
 BG = "#0F172A"        # deep slate background
@@ -665,6 +668,56 @@ def cell_borders(cell, color, width_pt=1.5):
         tcPr.insert(idx, ln)
 
 
+def photo_fit(name, w_in, h_in, focus=(0.5, 0.5), fade_left=0.0, radius_in=0.0,
+              shade_left=0.0, ppi=220):
+    """Cover-crop photos/<name>.png to exactly w_in x h_in and return the processed path.
+
+    focus      -- (x, y) fraction of the source kept centred when cropping
+    fade_left  -- fraction of the width over which the left edge fades to transparent
+    radius_in  -- rounded-corner radius in inches
+    shade_left -- 0..1 strength of a left-to-right dark-slate shade (for overlaid text)
+    Returns None when the source render does not exist (deck falls back gracefully).
+    """
+    src = PHOTOS / f"{name}.png"
+    if not src.exists():
+        return None
+    im = Image.open(src).convert("RGB")
+    tw, th = int(w_in * ppi), int(h_in * ppi)
+    scale = max(tw / im.width, th / im.height)
+    im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
+    cx = min(max(focus[0] * im.width - tw / 2, 0), im.width - tw)
+    cy = min(max(focus[1] * im.height - th / 2, 0), im.height - th)
+    im = im.crop((int(cx), int(cy), int(cx) + tw, int(cy) + th)).convert("RGBA")
+
+    if shade_left:
+        bg = Image.new("RGBA", im.size, tuple(int(BG[i:i + 2], 16) for i in (1, 3, 5)) + (0,))
+        ramp = np.clip(1 - np.linspace(0, 1, tw) / 0.75, 0, 1) * 255 * shade_left
+        bg.putalpha(Image.fromarray(np.tile(ramp.astype("uint8"), (th, 1))))
+        im = Image.alpha_composite(im, bg)
+
+    alpha = np.full((th, tw), 255.0)
+    if fade_left:
+        n = int(tw * fade_left)
+        ramp = np.linspace(0, 1, n) ** 1.6            # eased fade
+        alpha[:, :n] *= ramp[None, :]
+    mask = Image.fromarray(alpha.astype("uint8"))
+    if radius_in:
+        rmask = Image.new("L", (tw, th), 0)
+        ImageDraw.Draw(rmask).rounded_rectangle((0, 0, tw - 1, th - 1),
+                                                radius=int(radius_in * ppi), fill=255)
+        mask = Image.fromarray(np.minimum(np.array(mask), np.array(rmask)))
+    im.putalpha(mask)
+
+    PROCESSED.mkdir(parents=True, exist_ok=True)
+    out = PROCESSED / f"{name}_{tw}x{th}.png"
+    im.save(out, optimize=True)
+    return out
+
+
+def alt_text(shape, description):
+    shape._element.nvPicPr.cNvPr.set("descr", description)
+
+
 def picture(slide, path, x, y, w=None, h=None):
     kw = {}
     if w:
@@ -682,13 +735,22 @@ def notes(slide, script):
 def slide_title(prs):
     s = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s)
-    # visual: helmet schematic on right half inside a soft card
-    box(s, 6.35, 0.55, 6.45, 5.95, fill=CARD, line=BORDER, radius=0.04)
-    picture(s, ASSETS / "helmet_pod.png", 6.5, 1.75, w=6.15)
-    text(s, 6.7, 0.8, 5.8, 0.35,
-         [[("55g POD  ·  ", {"color": AMBER, "bold": True}),
-           ("FORWARD CAM + REAR 60GHz RADAR + BROW COMBINER", {"color": GRAY, "bold": True})]],
-         size=12)
+    hero = photo_fit("hero_pod", 7.6, 7.5, focus=(0.62, 0.5), fade_left=0.42)
+    if hero:
+        # photoreal concept render, full-bleed right half, fading into the background
+        pic = picture(s, hero, 13.333 - 7.6, 0, w=7.6, h=7.5)
+        alt_text(pic, "Concept render: compact sensor pod clipped to the side of a helmet")
+        text(s, 9.7, 0.32, 3.1, 0.3, "CONCEPT RENDER", size=10, bold=True, color=GRAY,
+             align=PP_ALIGN.RIGHT)
+    else:
+        # visual: helmet schematic on right half inside a soft card
+        box(s, 6.35, 0.55, 6.45, 5.95, fill=CARD, line=BORDER, radius=0.04)
+        picture(s, ASSETS / "helmet_pod.png", 6.5, 1.75, w=6.15)
+        text(s, 6.7, 0.8, 5.8, 0.35,
+             [[("55g POD  ·  ", {"color": AMBER, "bold": True}),
+               ("FORWARD CAM + REAR 60GHz RADAR + BROW COMBINER",
+                {"color": GRAY, "bold": True})]],
+             size=12)
     pill(s, 0.7, 1.2, 2.55, 0.38, "SEED PITCH  ·  2026", fg=CYAN, size=12)
     text(s, 0.7, 1.95, 5.6, 1.1, "SIGHTLINE AI", size=58, bold=True, name="Title")
     text(s, 0.7, 3.05, 5.4, 1.2,
@@ -747,10 +809,22 @@ def slide_challenge(prs):
     ], size=13, space_after=6)
     box(s, 7.65, 1.55, 5.1, 5.35)
     picture(s, ASSETS / "challenge_map.png", 7.8, 1.7, w=4.8)
-    text(s, 7.9, 5.7, 4.6, 1.05,
-         [[("Typical urban conflict: ", {"bold": True, "color": WHITE}),
-           ("a parked truck hides cross-traffic while a merging car closes the rider's "
-            "lane — under 1.5s to react.", {})]], size=13, color=GRAY)
+    street = photo_fit("street_couriers", 4.8, 1.2, focus=(0.5, 0.55), radius_in=0.12,
+                       shade_left=0.85)
+    if street:
+        pic = picture(s, street, 7.8, 5.55, w=4.8, h=1.2)
+        alt_text(pic, "Concept render: delivery couriers on scooters in dusk city traffic")
+        text(s, 8.0, 5.62, 3.0, 1.05,
+             [[("Millions of couriers.", {"bold": True, "color": WHITE})],
+              [("Zero active protection.", {"bold": True, "color": AMBER})]],
+             size=14, anchor=MSO_ANCHOR.MIDDLE)
+        text(s, 10.6, 6.47, 1.9, 0.22, "CONCEPT RENDER", size=10, bold=True, color=GRAY,
+             align=PP_ALIGN.RIGHT)
+    else:
+        text(s, 7.9, 5.7, 4.6, 1.05,
+             [[("Typical urban conflict: ", {"bold": True, "color": WHITE}),
+               ("a parked truck hides cross-traffic while a merging car closes the rider's "
+                "lane — under 1.5s to react.", {})]], size=13, color=GRAY)
     notes(s, "Let's look at the scale of this problem. Vulnerable road users—motorcyclists, "
              "e-bike commuters, and urban delivery couriers—account for nearly 30% of global "
              "road fatalities, facing up to 28 times higher fatality risk per kilometer than "
