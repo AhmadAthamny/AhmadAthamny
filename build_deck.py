@@ -182,8 +182,8 @@ def annotate_aerial():
 
 # Pixel positions in aerial_scene.png (1536x1024), set after inspecting the render.
 AERIAL = {
-    "rider": (760, 800), "heading": 90, "cam_r": 150, "radar_r": 230,
-    "car": (1000, 470), "car_r": 95, "car_path": ((1180, 470), (820, 470)),
+    "rider": (752, 845), "heading": 90, "cam_r": 165, "radar_r": 260,
+    "car": (914, 440), "car_r": 190, "car_path": ((760, 452), (540, 452)),
 }
 
 
@@ -531,7 +531,7 @@ def slide_challenge(prs):
     chrome(s, 1, "Riders get less than 1.5 seconds — and zero protection")
     photo(s, "street_day", 0.6, 1.65, 12.15, 3.05,
           "Concept render: delivery couriers on scooters in busy daytime traffic",
-          focus=(0.5, 0.55))
+          focus=(0.5, 0.3))
     stats = [
         ("28x", RED, "higher fatality risk per km than car occupants"),
         ("< 1.5s", AMBER, "to react to blind-spot merges and hidden intersections"),
@@ -596,7 +596,7 @@ EXPLODED = [
 def slide_inside(prs):
     s = new_slide(prs)
     chrome(s, 2, "Built from proven parts — buildable today")
-    ih = 5.45
+    ih = 5.25
     iw = ih * 2 / 3
     ix, iy = 1.2, 1.6
     box(s, ix, iy, iw, ih, fill=WHITE, line=BORDER, radius=0.04)
@@ -621,8 +621,9 @@ def slide_inside(prs):
 
 # Overlay tags on surround_view.png: (x frac, y frac, label, colour), set after inspection.
 SURROUND_TAGS = [
-    (0.80, 0.30, "Red-light runner · 1.6s", RED),
-    (0.50, 0.80, "Van behind · 2.4s", AMBER),
+    (0.76, 0.33, "Red-light runner · 1.6s", RED),
+    (0.71, 0.73, "Van behind · 2.4s", AMBER),
+    (0.17, 0.64, "Cyclist · tracked", MUTED),
 ]
 
 
@@ -683,7 +684,7 @@ def slide_competition(prs):
 
 
 # Position of the brow-HUD chevron in pov_alert.png (fractions), set after inspection.
-POV_CHEVRON = (0.60, 0.33)
+POV_CHEVRON = (0.56, 0.36)
 
 
 def slide_demo(prs):
@@ -769,7 +770,7 @@ def slide_appendix(prs):
         ("Is 6–8h enough for a courier shift?", RED,
          "For most shifts; tops up from a power bank on breaks. Swappable battery on the roadmap."),
     ]
-    w, h, gx, gy = 3.92, 2.45, 0.195, 0.2
+    w, h, gx, gy = 3.92, 2.3, 0.195, 0.25
     for i, (q, col, a) in enumerate(qa):
         x = 0.6 + (i % 3) * (w + gx)
         y = 1.75 + (i // 3) * (h + gy)
