@@ -27,7 +27,7 @@ import requests
 ROOT = Path(__file__).resolve().parent
 PHOTOS = ROOT / "assets" / "photos"
 API_URL = "https://api.openai.com/v1/images/generations"
-MODEL = "gpt-image-1"
+MODEL = os.environ.get("OPENAI_IMAGE_MODEL", "gpt-image-2")  # override if your account differs
 
 STYLE = ("Photorealistic, cinematic, shallow depth of field, deep slate-blue and charcoal "
          "colour grade with warm amber accent light, premium tech-brand product photography. "

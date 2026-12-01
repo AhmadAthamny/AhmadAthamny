@@ -735,10 +735,10 @@ def notes(slide, script):
 def slide_title(prs):
     s = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s)
-    hero = photo_fit("hero_pod", 7.6, 7.5, focus=(0.62, 0.5), fade_left=0.42)
+    hero = photo_fit("hero_pod", 7.9, 7.5, focus=(0.58, 0.5), fade_left=0.12)
     if hero:
         # photoreal concept render, full-bleed right half, fading into the background
-        pic = picture(s, hero, 13.333 - 7.6, 0, w=7.6, h=7.5)
+        pic = picture(s, hero, 13.333 - 7.9, 0, w=7.9, h=7.5)
         alt_text(pic, "Concept render: compact sensor pod clipped to the side of a helmet")
         text(s, 9.7, 0.32, 3.1, 0.3, "CONCEPT RENDER", size=10, bold=True, color=GRAY,
              align=PP_ALIGN.RIGHT)
