@@ -379,14 +379,16 @@ And fifth, it's secure by design: signed updates, encryption and tamper detectio
   s.addImage({ data: fadeEdgeB, x: IX, y: 6.6, w: IW, h: 0.9, altText: "", objectName: "Bottom fade" });
   const px = (x, y) => [IX + x * IS, IY + y * IS];
   [
-    ["Tail light + radar window", "flashes at dangerous drivers", px(866, 190)],
-    ["24 GHz radar", "sees cars coming from behind", px(913, 310)],
-    ["ESP32 processor", "decides what’s a threat", px(1000, 400)],
-    ["LTE + GPS module", "sends location and alerts", px(900, 520)],
-    ["Motion sensor", "detects crashes and falls", px(943, 618)],
-    ["Backup battery", "keeps working if the bike dies", px(900, 690)],
-  ].forEach(([name, desc, [tx, ty]], i) => {
+    ["Tail light + radar window", "flashes at dangerous drivers", px(866, 190), "~$8"],
+    ["24 GHz radar", "sees cars coming from behind", px(913, 310), "~$15"],
+    ["ESP32 processor", "decides what’s a threat", px(1000, 400), "~$4"],
+    ["LTE + GPS module", "sends location and alerts", px(900, 520), "~$15"],
+    ["Motion sensor", "detects crashes and falls", px(943, 618), "~$2"],
+    ["Backup battery", "keeps working if the bike dies", px(900, 690), "~$5"],
+  ].forEach(([name, desc, [tx, ty], price], i) => {
     const y = 2.25 + i * 0.7;
+    text(s, price, { x: 3.55, y: y + 0.01, w: 0.8, h: 0.32, fontSize: 16, bold: true, color: AMBER, align: "right",
+      fontFace: "Arial", objectName: `Price ${i + 1}` });
     text(s, [
       { text: name, options: { bold: true, fontSize: 16, color: LIGHT, fontFace: "Arial", breakLine: true } },
       { text: desc, options: { fontSize: 14, color: MIST } },
