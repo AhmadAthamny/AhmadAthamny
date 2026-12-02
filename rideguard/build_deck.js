@@ -141,6 +141,7 @@ async function build() {
   const fadeLeft = await gradient("left", 1600, 900, true, [["0%", 0.94], ["45%", 0.82], ["70%", 0.15], ["100%", 0]]);
   const fadeEdgeL = await gradient("edgeL", 400, 1000, true, [["0%", 1], ["100%", 0]]);
   const fadeEdgeT = await gradient("edgeT", 1600, 200, false, [["0%", 1], ["100%", 0]]);
+  const fadeEdgeR = await gradient("edgeR", 400, 1000, true, [["0%", 0], ["100%", 1]]);
   const fadeEdgeB = await gradient("edgeB", 1600, 200, false, [["0%", 0], ["100%", 0.9]]);
   const fadeTop = await gradient("top", 1600, 900, false, [["0%", 0.94], ["50%", 0.75], ["72%", 0], ["100%", 0]]);
 
@@ -296,16 +297,57 @@ The radar watches the road behind the rider, and the handlebar light bar turns g
     text(s, d, { x: 9.25, y: y + 0.5, w: 3.3, h: 0.85, fontSize: 15, color: MUTED, objectName: `Step ${n} text` });
   });
   s.addNotes(
-`[2:10–3:00 · Our Solution: one near-miss, end to end]
+`[2:10–2:50 · Our Solution: one near-miss, end to end]
 Let me show you one near-miss from start to finish.
 A delivery rider is about to turn left at the next intersection, to reach a customer. To do that, they have to cross the car lane.
 1. What they can't see: a car coming up fast behind them, in their blind spot. RideGuard's rear radar sees it and measures its distance and closing speed.
 2. The handlebar light turns red. The rider waits instead of turning, and the rear light flashes at the driver. The car passes, and nothing happens.
 3. The event goes straight to the cloud.
-That one event creates value for three customers:
-RIDERS get radar rear-collision and blind-spot warnings on the handlebar, a rear light that flashes at dangerous drivers, automatic crash alerts with location, and speed-zone warnings near schools and sidewalks.
-FLEETS see the near-miss in real time. Their dashboard has a live map of every rider, rider safety scores, near-miss and incident reports, and speed zones they can update remotely.
-INSURERS & CITIES get real riding-risk data and maps of danger hot spots. 100 near-misses on one street show the city where to act.`);
+Next: what happens when thousands of these events come together.`);
+
+  // ===== 7. Solution: telemetry flow ======================================
+  s = pres.addSlide({ masterName: "Content dark", sectionTitle: "2. Our Solution" });
+  heading(s, "2 · Our Solution", "From every ride to every dashboard", DARK_L);
+  // telemetry_flow.png is 1536x1024; show px x 0-1490, y 185-835 at FK inches per px.
+  const FK = 0.0068, FX = 0.45, FY = 1.85;
+  s.addImage({ path: photo("telemetry_flow"), x: FX, y: FY, w: 1536 * FK, h: 1024 * FK,
+    sizing: { type: "crop", x: 0, y: 185 * FK, w: 1490 * FK, h: 650 * FK },
+    altText: "Many delivery riders in a city send data streams into one central cloud, which feeds three dashboards: a fleet map, risk charts and a city heat map of hot spots",
+    objectName: "Telemetry flow" });
+  { const fw = 1490 * FK, fh = 650 * FK; // soften the image edges into the slide
+    s.addImage({ data: fadeEdgeL, x: FX, y: FY, w: 0.6, h: fh, altText: "", objectName: "Fade left" });
+    s.addImage({ data: fadeEdgeR, x: FX + fw - 0.3, y: FY, w: 0.3, h: fh, altText: "", objectName: "Fade right" });
+    s.addImage({ data: fadeEdgeT, x: FX, y: FY, w: fw, h: 0.45, altText: "", objectName: "Fade top" });
+    s.addImage({ data: fadeEdgeB, x: FX, y: FY + fh - 0.5, w: fw, h: 0.5, altText: "", objectName: "Fade bottom" }); }
+  const fp = (x, y) => [FX + x * FK, FY + (y - 185) * FK];
+  const pill = (t, [x, y], w, name) => s.addText(t, { shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.18,
+    x, y, w, h: 0.4, fill: { color: SLATE, transparency: 15 }, line: { color: TEAL_LT, width: 1 }, color: LIGHT,
+    fontSize: 15, bold: true, fontFace: "Arial", align: "center", valign: "middle", margin: 0, objectName: name });
+  pill("Riders on the road", fp(60, 215), 2.3, "Riders label");
+  pill("RideGuard cloud", fp(790, 548), 2.0, "Cloud label");
+  [
+    ["Fleets", "Live map and rider safety scores", 300],
+    ["Insurers", "Real riding-risk data", 485],
+    ["Cities", "Maps of danger hot spots", 660],
+  ].forEach(([h, d, py], i) => {
+    const y = fp(0, py)[1] - 0.38;
+    text(s, [
+      { text: h, options: { bold: true, fontSize: 20, color: LIGHT, fontFace: "Arial", breakLine: true } },
+      { text: d, options: { fontSize: 15, color: MIST } },
+    ], { x: 10.75, y, w: 2.1, h: 0.8, objectName: `${h} caption` });
+  });
+  text(s, [
+    { text: "Every near-miss ", options: { color: LIGHT } },
+    { text: "makes the risk map better for everyone.", options: { color: AMBER } },
+  ], { x: 0.6, y: 6.42, w: 12.1, h: 0.45, fontSize: 20, bold: true, valign: "middle", objectName: "Takeaway" });
+  s.addNotes(
+`[2:50–3:30 · Our Solution: from every ride to every dashboard]
+Now multiply that by every rider in the city. Every RideGuard device streams its rides, near-misses and crashes to the RideGuard cloud, and the cloud feeds three customers:
+FLEETS get a dashboard with a live map of every rider, rider safety scores, near-miss and incident reports, and speed zones they can update remotely.
+INSURERS get real riding-risk data, so they can price risk and cut claims.
+CITIES get maps of danger hot spots. 100 near-misses on one street show the city where to act.
+And riders get radar rear-collision and blind-spot warnings, a rear light that flashes at dangerous drivers, automatic crash alerts with location, and speed-zone warnings near schools and sidewalks.
+Every near-miss makes the risk map better for everyone.`);
 
   // ===== 7. Competition table =============================================
   pres.addSection({ title: "3. Competition & Unique Value" });
@@ -336,7 +378,7 @@ INSURERS & CITIES get real riding-risk data and maps of danger hot spots. 100 ne
   text(s, "Only RideGuard combines rider alerts, crash response, speed zones and fleet data, on any bike, for under $100.",
     { x: 1.4, y: 5.92, w: 11.3, h: 0.66, fontSize: 18, bold: true, color: INK, valign: "middle", objectName: "Takeaway text" });
   s.addNotes(
-`[3:00–3:40 · Competition]
+`[3:30–4:10 · Competition]
 Here's the landscape. Segway's radar only works on Segways. Garmin Varia is a great bike radar, but it costs 300 dollars and it only warns. Drover AI does speed zones and fleet data for shared scooters. Rider Dome does alerts and fleet data for motorcycles.
 Each covers one or two pieces. RideGuard is the only one that combines alerts, crash response, speed zones and fleet data, on any bike, for under 100 dollars.`);
 
@@ -364,7 +406,7 @@ Each covers one or two pieces. RideGuard is the only one that combines alerts, c
     text(s, d, { x: 6.45, y: y + 0.42, w: 6.25, h: 0.6, fontSize: 16, color: MIST, objectName: `${h} text` });
   });
   s.addNotes(
-`[3:40–4:15 · Unique Value]
+`[4:10–4:45 · Unique Value]
 Why do we win? First, the full package: alerts, crash response, speed zones and fleet data in one device.
 Second, price: it costs about 50 to 70 dollars to build, so we sell it under 100 dollars plus 8 to 10 dollars a month. That's about a third of the price of camera systems.
 Third, it works on any bike. Fourth, we're radar first: it works at night, in rain and in glare, with no privacy problems from filming people.
@@ -410,7 +452,7 @@ And fifth, it's secure by design: signed updates, encryption and tamper detectio
     { text: "sold to fleets for under $100", options: { color: LIGHT } },
   ], { x: 0.6, y: 6.45, w: 5.8, h: 0.42, fontSize: 18, bold: true, valign: "middle", objectName: "Cost line" });
   text(s, "Concept render", { x: 10.7, y: 6.55, w: 2.0, h: 0.3, fontSize: 10, color: INK, align: "right", objectName: "Render note" });
-  s.addNotes("Here’s what’s inside. A radar that sees cars behind you, a small processor that decides what’s dangerous, and a cellular chip that calls for help. All of it costs us under 70 dollars. Now let me show you it working.");
+  s.addNotes("[4:45–5:15 · Demo, then the live demo]\nHere’s what’s inside. A radar that sees cars behind you, a small processor that decides what’s dangerous, and a cellular chip that calls for help. All of it costs us under 70 dollars. Now let me show you it working.");
 
   // ===== 9. Roadmap ======================================================
   pres.addSection({ title: "5. Roadmap" });
@@ -438,7 +480,7 @@ And fifth, it's secure by design: signed updates, encryption and tamper detectio
     { text: "the Tel Aviv pilot’s data feeds certification, the first sales and the seed round.", options: { color: INK } },
   ], { x: 1.25, y: 6.3, w: 11.4, h: 0.55, fontSize: 17, valign: "middle", objectName: "Proof point text" });
   s.addNotes(
-`[4:15–5:00 · Roadmap]
+`[After the live demo, ~45 s · Roadmap]
 In the next three months: a working prototype and first conversations with delivery fleets like Wolt and local couriers.
 Months 3 to 6: a pilot on 50 bikes with one Tel Aviv fleet, measuring near-misses, crashes and rider feedback.
 Months 6 to 12: certification, an event-camera version, our first paying fleets, and a seed round.

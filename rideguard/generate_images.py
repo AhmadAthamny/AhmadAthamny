@@ -177,6 +177,30 @@ IMAGES = {
         "frame. A few parked cars on the far right, street trees. Keep the bike, car, waves, "
         "dashed path and cloud large and clearly readable. Premium, uncluttered. No text, no "
         "letters, no numbers, no logos, no brand names, no watermarks.")},
+    # Slide 7: telemetry flow - riders in a city -> RideGuard cloud -> dashboards
+    "telemetry_flow": {"size": "1536x1024", "prompt": (
+        "A clean, modern 3D isometric data-flow visualization, same style as a premium "
+        "self-driving-car display, soft realistic lighting. Colour palette: slate navy #34475A, "
+        "light grey #E3E8ED, teal #177E72 glowing data lines, warm amber #F2A33A and red "
+        "#C0433E for danger points. WIDE PANORAMIC COMPOSITION: ALL important content sits "
+        "inside the middle horizontal band of the image (between 25% and 75% of the height); "
+        "the top quarter and bottom quarter are only a smooth, empty slate-grey gradient "
+        "background. Flowing LEFT to RIGHT: "
+        "(1) LEFT 40%: an isometric miniature city district of a few blocks with light grey "
+        "buildings, trees and streets; on the streets, about ten tiny delivery riders on "
+        "e-bikes with teal delivery boxes; from each rider a thin glowing teal data line rises "
+        "and curves to the right; two or three of the riders have a small amber or red glow "
+        "marking a near-miss. "
+        "(2) CENTRE 20%: all the data lines converge into one large, softly glowing white-teal "
+        "stylised cloud, clearly the central hub, floating slightly above the city. "
+        "(3) RIGHT 40%: from the cloud, three clean glowing teal lines lead to three floating "
+        "flat dashboard screens arranged in a vertical column, evenly spaced, each a dark "
+        "slate rounded rectangle with a thin teal edge glow: the TOP screen shows a simple map "
+        "with small teal rider dots; the MIDDLE screen shows a simple bar chart and a line "
+        "chart in teal and amber; the BOTTOM screen shows a simple street map with red and "
+        "amber heat-map hot spots. The screens contain only shapes, no words. "
+        "Generous spacing, calm, premium, uncluttered. No text, no letters, no numbers, no "
+        "logos, no brand names, no watermarks, no people's faces.")},
     "closing_riders": {"size": "1536x1024", "prompt": (
         "Wide cinematic photograph of two delivery riders on electric bikes riding calmly in "
         "a protected bike lane at golden hour in a Mediterranean city, cars passing at a safe "
