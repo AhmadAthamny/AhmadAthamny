@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RideGuard Fleet</title>
+<!-- Mock fleet dashboard for the pitch deck (illustrative data). Rendered to PNG by render_dashboard.js -->
+<style>
+  :root {
+    --navy: #34475A; --ink: #1B2836; --muted: #5A6878; --line: #DCE3EA;
+    --bg: #EEF2F5; --card: #FFFFFF; --teal: #177E72; --teal-lt: #E3F2EF;
+    --amber: #E8962A; --amber-lt: #FDF1DF; --red: #C0433E; --red-lt: #F9E4E3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1600px; height: 1000px; font-family: "Inter", Arial, sans-serif; color: var(--ink);
+    background: #D5DCE3; overflow: hidden; }
+  /* browser chrome */
+  .chrome { height: 46px; background: #E9EDF1; border-bottom: 1px solid #CCD4DC; display: flex;
+    align-items: center; gap: 18px; padding: 0 18px; }
+  .dots { display: flex; gap: 8px; }
+  .dots i { width: 13px; height: 13px; border-radius: 50%; background: #C9D1D9; display: block; }
+  .url { flex: 1; max-width: 640px; height: 30px; border-radius: 15px; background: #fff; border: 1px solid #D3DAE1;
+    display: flex; align-items: center; padding: 0 16px; font-size: 14px; color: var(--muted); gap: 8px; }
+  .url b { color: var(--ink); font-weight: 500; }
+  .app { display: flex; height: 954px; }
+  /* sidebar */
+  .side { width: 210px; background: var(--navy); color: #DCE4EC; padding: 24px 16px; display: flex;
+    flex-direction: column; gap: 6px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; color: #fff;
+    margin: 0 6px 26px; }
+  .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--amber); position: relative; }
+  .logo::after { content: ""; position: absolute; left: 7px; right: 7px; top: 13px; height: 4px; border-radius: 2px;
+    background: var(--navy); }
+  .nav { padding: 11px 12px; border-radius: 9px; font-size: 15px; display: flex; align-items: center; gap: 11px; }
+  .nav.on { background: rgba(255,255,255,.12); color: #fff; font-weight: 600; }
+  .nav i { width: 9px; height: 9px; border-radius: 3px; background: #8FA3B5; display: block; }
+  .nav.on i { background: var(--amber); }
+  .side .foot { margin-top: auto; font-size: 13px; color: #9FB1C2; padding: 0 8px; }
+  /* main */
+  .main { flex: 1; padding: 24px 28px; display: flex; flex-direction: column; gap: 18px; background: var(--bg); }
+  .top { display: flex; align-items: flex-end; justify-content: space-between; }
+  h1 { font-size: 27px; font-weight: 700; letter-spacing: -0.3px; }
+  .sub { font-size: 15px; color: var(--muted); margin-top: 4px; }
+  .live { display: flex; align-items: center; gap: 8px; background: var(--teal-lt); color: var(--teal);
+    font-weight: 600; font-size: 14px; padding: 7px 14px; border-radius: 20px; }
+  .live i { width: 9px; height: 9px; border-radius: 50%; background: var(--teal); display: block; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .card { background: var(--card); border-radius: 14px; border: 1px solid var(--line);
+    box-shadow: 0 1px 3px rgba(27,40,54,.06); }
+  .kpi { padding: 16px 20px; }
+  .kpi .l { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .kpi .v { font-size: 34px; font-weight: 700; margin-top: 6px; letter-spacing: -0.5px; }
+  .kpi .v small { font-size: 18px; color: var(--muted); font-weight: 600; }
+  .kpi .d { font-size: 13px; margin-top: 4px; font-weight: 600; }
+  .grid { flex: 1; display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; min-height: 0; }
+  .col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .ch { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px 10px; }
+  .ch h2 { font-size: 16px; font-weight: 700; }
+  .ch span { font-size: 13px; color: var(--muted); }
+  .map { flex: 1; display: flex; flex-direction: column; }
+  .map svg { flex: 1; margin: 0 14px 14px; border-radius: 10px; }
+  .alerts .row { display: flex; gap: 12px; padding: 10px 18px; border-top: 1px solid #EEF1F4; align-items: flex-start; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; margin-top: 5px; flex: none; }
+  .row .t { font-size: 14.5px; font-weight: 600; }
+  .row .m { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .row .tm { margin-left: auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row.hl { background: var(--red-lt); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 6px 18px; }
+  td { padding: 8px 18px; border-top: 1px solid #EEF1F4; font-variant-numeric: tabular-nums; }
+  .bar { display: flex; align-items: center; gap: 10px; }
+  .bar b { width: 26px; font-weight: 700; }
+  .bar span { flex: 1; height: 7px; border-radius: 4px; background: #E7ECF0; position: relative; overflow: hidden; }
+  .bar span i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; display: block; }
+  .note { position: absolute; right: 30px; bottom: 14px; font-size: 12px; color: #8795A3; }
+</style>
+</head>
+<body>
+<div class="chrome">
+  <div class="dots"><i></i><i></i><i></i></div>
+  <div class="url">🔒 <b>fleet.rideguard.app</b>/overview</div>
+</div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo"></span>RideGuard</div>
+    <div class="nav on"><i></i>Overview</div>
+    <div class="nav"><i></i>Live map</div>
+    <div class="nav"><i></i>Riders</div>
+    <div class="nav"><i></i>Incidents</div>
+    <div class="nav"><i></i>Speed zones</div>
+    <div class="nav"><i></i>Reports</div>
+    <div class="foot">Tel Aviv pilot fleet</div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <div><h1>Fleet overview</h1><div class="sub">Tel Aviv · Today, 08:45</div></div>
+      <div class="live"><i></i>Live · 48 devices online</div>
+    </div>
+    <div class="kpis">
+      <div class="card kpi"><div class="l">Active riders</div><div class="v">48</div><div class="d" style="color:var(--teal)">+5 vs. yesterday</div></div>
+      <div class="card kpi"><div class="l">Near-misses today</div><div class="v" style="color:var(--amber)">17</div><div class="d" style="color:var(--muted)">6 on Herzl St</div></div>
+      <div class="card kpi"><div class="l">Crashes today</div><div class="v">0</div><div class="d" style="color:var(--teal)">All riders safe</div></div>
+      <div class="card kpi"><div class="l">Avg. safety score</div><div class="v">82<small>/100</small></div><div class="d" style="color:var(--teal)">+3 this week</div></div>
+    </div>
+    <div class="grid">
+      <div class="card map">
+        <div class="ch"><h2>Live map</h2><span><b style="color:var(--teal)">●</b> Riders &nbsp; <b style="color:var(--red)">●</b> Hot spots &nbsp; <b style="color:var(--amber)">▭</b> Speed zone</span></div>
+        <svg viewBox="0 -110 900 741" preserveAspectRatio="xMidYMid slice">
+          <rect x="0" y="-110" width="900" height="741" fill="#E9EEF2"/>
+          <!-- sea -->
+          <path d="M0 -110 H120 C100 60 130 260 95 380 C80 460 105 560 90 631 H0 Z" fill="#C9D9E6"/>
+          <!-- park -->
+          <rect x="560" y="300" width="120" height="90" rx="10" fill="#CFE6DF"/>
+          <!-- streets -->
+          <g stroke="#FFFFFF" stroke-linecap="round" fill="none">
+            <g stroke-width="10">
+              <path d="M140 -40 H900"/><path d="M130 70 H900"/><path d="M95 540 H900"/><path d="M120 190 H900"/><path d="M110 300 H900"/><path d="M100 420 H900"/>
+              <path d="M230 -110 V631"/><path d="M380 -110 V631"/><path d="M530 -110 V631"/><path d="M700 -110 V631"/><path d="M830 -110 V631"/>
+            </g>
+            <path d="M40 515 L900 29" stroke-width="18"/>
+          </g>
+          <!-- speed zone -->
+          <rect x="545" y="200" width="150" height="92" rx="8" fill="#F2A33A" fill-opacity=".12" stroke="#E8962A" stroke-width="2.5" stroke-dasharray="8 6"/>
+          <!-- hot spots along the avenue (Herzl St) -->
+          <g>
+            <circle cx="330" cy="352" r="38" fill="#C0433E" fill-opacity=".18"/><circle cx="330" cy="352" r="16" fill="#C0433E" fill-opacity=".55"/>
+            <circle cx="470" cy="273" r="30" fill="#E8962A" fill-opacity=".2"/><circle cx="470" cy="273" r="12" fill="#E8962A" fill-opacity=".6"/>
+            <circle cx="745" cy="117" r="34" fill="#C0433E" fill-opacity=".18"/><circle cx="745" cy="117" r="14" fill="#C0433E" fill-opacity=".55"/>
+            <circle cx="210" cy="420" r="24" fill="#E8962A" fill-opacity=".2"/><circle cx="210" cy="420" r="10" fill="#E8962A" fill-opacity=".6"/>
+          </g>
+          <!-- riders -->
+          <g fill="#177E72" stroke="#fff" stroke-width="3">
+            <circle cx="230" cy="130" r="8"/><circle cx="300" cy="190" r="8"/><circle cx="380" cy="250" r="8"/>
+            <circle cx="455" cy="70" r="8"/><circle cx="530" cy="380" r="8"/><circle cx="610" cy="300" r="8"/>
+            <circle cx="700" cy="150" r="8"/><circle cx="760" cy="420" r="8"/><circle cx="830" cy="250" r="8"/><circle cx="300" cy="540" r="8"/><circle cx="650" cy="-40" r="8"/><circle cx="830" cy="560" r="8"/>
+            <circle cx="160" cy="300" r="8"/><circle cx="420" cy="420" r="8"/><circle cx="600" cy="70" r="8"/>
+          </g>
+          <!-- rider #12, near-miss -->
+          <circle cx="340" cy="345" r="20" fill="none" stroke="#C0433E" stroke-width="3"/>
+          <circle cx="340" cy="345" r="9" fill="#C0433E" stroke="#fff" stroke-width="3"/>
+          <g transform="translate(362 390)">
+            <rect width="262" height="66" rx="10" fill="#1B2836"/>
+            <text x="16" y="27" font-family="Inter, Arial" font-size="19" font-weight="700" fill="#fff">Rider #12 · Near-miss</text>
+            <text x="16" y="51" font-family="Inter, Arial" font-size="16" fill="#C3CFDA">08:42 · car closing at 38 km/h</text>
+          </g>
+          <text x="553" y="194" font-family="Inter, Arial" font-size="17" font-weight="700" fill="#B4701C">School zone · 15 km/h</text>
+        </svg>
+      </div>
+      <div class="col">
+        <div class="card alerts">
+          <div class="ch"><h2>Alerts</h2><span>Last hour</span></div>
+          <div class="row hl"><i class="dot" style="background:var(--red)"></i><div><div class="t">Near-miss · Rider #12</div><div class="m">Car from behind, 38 km/h · Herzl St</div></div><div class="tm">08:42</div></div>
+          <div class="row"><i class="dot" style="background:var(--amber)"></i><div><div class="t">Speeding in school zone · Rider #7</div><div class="m">22 km/h in a 15 km/h zone</div></div><div class="tm">08:31</div></div>
+          <div class="row"><i class="dot" style="background:var(--red)"></i><div><div class="t">Near-miss · Rider #31</div><div class="m">Blind spot, left side · Herzl St</div></div><div class="tm">08:19</div></div>
+          <div class="row"><i class="dot" style="background:var(--teal)"></i><div><div class="t">Fall detected · Rider #4</div><div class="m">Rider pressed “I’m OK” · no alert sent</div></div><div class="tm">07:58</div></div>
+        </div>
+        <div class="card" style="flex:1">
+          <div class="ch"><h2>Rider safety scores</h2><span>This week</span></div>
+          <table>
+            <tr><th>Rider</th><th>Rides</th><th>Near-misses</th><th style="width:42%">Score</th></tr>
+            <tr><td>#18</td><td>64</td><td>1</td><td><div class="bar"><b>96</b><span><i style="width:96%;background:var(--teal)"></i></span></div></td></tr>
+            <tr><td>#4</td><td>58</td><td>2</td><td><div class="bar"><b>91</b><span><i style="width:91%;background:var(--teal)"></i></span></div></td></tr>
+            <tr><td>#25</td><td>49</td><td>2</td><td><div class="bar"><b>88</b><span><i style="width:88%;background:var(--teal)"></i></span></div></td></tr>
+            <tr><td>#7</td><td>55</td><td>4</td><td><div class="bar"><b>81</b><span><i style="width:81%;background:var(--teal)"></i></span></div></td></tr>
+            <tr><td>#31</td><td>61</td><td>5</td><td><div class="bar"><b>78</b><span><i style="width:78%;background:var(--amber)"></i></span></div></td></tr>
+            <tr><td>#12</td><td>70</td><td>8</td><td><div class="bar"><b>64</b><span><i style="width:64%;background:var(--red)"></i></span></div></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

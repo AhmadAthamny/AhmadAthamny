@@ -100,6 +100,22 @@ function heading(slide, section, title, at = LIGHT_L) {
   slide.addText(title, { placeholder: "title" });
 }
 
+// Solution-section progress tracker: (1) On the road (2) In the cloud (3) On the dashboard.
+const STEPS = ["On the road", "In the cloud", "On the dashboard"];
+function tracker(slide, active) {
+  let x = 3.65;
+  STEPS.forEach((label, i) => {
+    const on = i === active;
+    slide.addText(String(i + 1), { shape: pres.shapes.OVAL, x, y: 0.5, w: 0.36, h: 0.36,
+      fill: { color: on ? AMBER : LIGHT }, line: { color: on ? AMBER : MIST, width: 1 }, color: on ? INK : MUTED,
+      fontSize: 13, bold: true, fontFace: "Arial", align: "center", valign: "middle", margin: 0, objectName: `Step ${i + 1} dot` });
+    const w = label.length * 0.118 + 0.1;
+    slide.addText(label, { isTextBox: true, x: x + 0.45, y: 0.5, w, h: 0.36, fontSize: 15, bold: on, color: on ? INK : MUTED,
+      valign: "middle", margin: 0, objectName: `Step ${i + 1} label` });
+    x += 0.45 + w + 0.35;
+  });
+}
+
 // ---------------------------------------------------------------- layouts --
 function layout(title, dark, x, w, titleH = 0.9) {
   const fg = dark ? LIGHT : INK;
@@ -136,6 +152,9 @@ async function build() {
     bell: [Fa.FaBell, HEX.light], cloud: [Fa.FaCloud, HEX.light],
     flag: [Fa.FaFlagCheckered, HEX.light], bulb: [Fa.FaLightbulb, HEX.ink],
     chipMist: [Fa.FaMicrochip, HEX.mist],
+    tower: [Fa.FaTowerCell, HEX.light], lock: [Fa.FaLock, HEX.light], gears: [Fa.FaGears, HEX.light],
+    db: [Fa.FaDatabase, HEX.light], plug: [Fa.FaPlug, HEX.light], mapdot: [Fa.FaMapLocationDot, HEX.light],
+    rank: [Fa.FaRankingStar, HEX.light], route: [Fa.FaRoute, HEX.light], lockInk: [Fa.FaLock, HEX.ink],
   };
   for (const [k, [comp, hex]] of Object.entries(iconSpec)) I[k] = await icon(comp, hex);
   const fadeLeft = await gradient("left", 1600, 900, true, [["0%", 0.94], ["45%", 0.82], ["70%", 0.15], ["100%", 0]]);
@@ -264,14 +283,65 @@ And the delivery fleets carry the risk and the insurance costs, but they have no
   });
   text(s, "Concept render", { x: 10.7, y: 6.55, w: 2.0, h: 0.3, fontSize: 10, color: MIST, align: "right", objectName: "Render note" });
   s.addNotes(
-`[1:30–2:10 · Our Solution]
+`[1:30–2:00 · Our Solution]
 RideGuard is a clip-on safety device for any e-bike or scooter.
 It warns riders before a crash, calls for help after one, and gives fleets the data to prevent the next one.
 The radar watches the road behind the rider, and the handlebar light bar turns green, yellow or red as a car closes in.`);
 
-  // ===== 6. Solution: one near-miss, one scene ============================
+  // ===== 6. Solution overview: road -> cloud -> dashboards ================
+  s = pres.addSlide({ masterName: "Content dark", sectionTitle: "2. Our Solution" });
+  heading(s, "2 · Our Solution", "From every ride to every dashboard", DARK_L);
+  // telemetry_flow.png is 1536x1024; show px x 0-1490, y 185-835 at FK inches per px.
+  const FK = 0.0063, FX = 0.45, FY = 2.25, FW = 1490 * FK, FH = 650 * FK;
+  s.addImage({ path: photo("telemetry_flow"), x: FX, y: FY, w: 1536 * FK, h: 1024 * FK,
+    sizing: { type: "crop", x: 0, y: 185 * FK, w: FW, h: FH },
+    altText: "Many delivery riders in a city send data streams into one central cloud, which feeds three dashboards: a fleet map, risk charts and a city heat map of hot spots",
+    objectName: "Telemetry flow" });
+  s.addImage({ data: fadeEdgeL, x: FX, y: FY, w: 0.6, h: FH, altText: "", objectName: "Fade left" });
+  s.addImage({ data: fadeEdgeR, x: FX + FW - 0.3, y: FY, w: 0.3, h: FH, altText: "", objectName: "Fade right" });
+  s.addImage({ data: fadeEdgeT, x: FX, y: FY, w: FW, h: 0.45, altText: "", objectName: "Fade top" });
+  s.addImage({ data: fadeEdgeB, x: FX, y: FY + FH - 0.5, w: FW, h: 0.5, altText: "", objectName: "Fade bottom" });
+  const fp = (x, y) => [FX + x * FK, FY + (y - 185) * FK];
+  // three zones split by dashed dividers, each with a numbered header
+  const D1 = fp(770, 0)[0], D2 = fp(1115, 0)[0];
+  [D1, D2].forEach((x, k) => s.addShape(pres.shapes.LINE, { x, y: 1.8, w: 0, h: FY + FH - 1.8,
+    line: { color: MIST, width: 1.25, dashType: "dash" }, objectName: `Divider ${k + 1}` }));
+  [[0.6, "On the road"], [D1 + 0.15, "In the cloud"], [D2 + 0.15, "On the dashboard"]].forEach(([x, label], k) => {
+    s.addText(String(k + 1), { shape: pres.shapes.OVAL, x, y: 1.8, w: 0.38, h: 0.38, fill: { color: AMBER },
+      line: { type: "none" }, color: INK, fontSize: 15, bold: true, fontFace: "Arial", align: "center", valign: "middle",
+      margin: 0, objectName: `Zone ${k + 1} number` });
+    text(s, label, { x: x + 0.5, y: 1.8, w: 2.4, h: 0.38, fontSize: 18, bold: true, color: LIGHT, fontFace: "Arial",
+      valign: "middle", objectName: `Zone ${k + 1} title` });
+  });
+  s.addText("RideGuard cloud", { shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.18, x: fp(800, 0)[0], y: fp(0, 548)[1],
+    w: 1.85, h: 0.4, fill: { color: SLATE, transparency: 15 }, line: { color: TEAL_LT, width: 1 }, color: LIGHT,
+    fontSize: 15, bold: true, fontFace: "Arial", align: "center", valign: "middle", margin: 0, objectName: "Cloud label" });
+  [
+    ["Fleets", "Live map and rider safety scores", 300],
+    ["Insurers", "Real riding-risk data", 485],
+    ["Cities", "Maps of danger hot spots", 660],
+  ].forEach(([h, d, py]) => {
+    text(s, [
+      { text: h, options: { bold: true, fontSize: 20, color: LIGHT, fontFace: "Arial", breakLine: true } },
+      { text: d, options: { fontSize: 15, color: MIST } },
+    ], { x: 10.0, y: fp(0, py)[1] - 0.38, w: 2.8, h: 0.8, objectName: `${h} caption` });
+  });
+  text(s, [
+    { text: "Every near-miss ", options: { color: LIGHT } },
+    { text: "makes the risk map better for everyone.", options: { color: AMBER } },
+  ], { x: 0.6, y: 6.45, w: 12.1, h: 0.42, fontSize: 20, bold: true, valign: "middle", objectName: "Takeaway" });
+  s.addNotes(
+`[2:00–2:30 · Our Solution: the whole system]
+Here's RideGuard in one picture, in three parts.
+1. On the road: every rider's device watches the traffic behind them and sends every ride, near-miss and crash.
+2. In the cloud: all of it arrives in the RideGuard cloud.
+3. On the dashboard: the cloud feeds three customers. Fleets get a live map and rider safety scores, insurers get real riding-risk data, and cities get maps of danger hot spots.
+Every near-miss makes the risk map better for everyone. Let me zoom in on each part, starting on the road.`);
+
+  // ===== 7. Solution ①: on the road (one near-miss) =========================
   s = pres.addSlide({ masterName: "Content light", sectionTitle: "2. Our Solution" });
   heading(s, "2 · Our Solution", "One near-miss, end to end");
+  tracker(s, 0);
   // Scene image (1536x1024 px) with numbered badges pinned to its features.
   const SX = 0.6, SY = 1.85, SH = 4.85, SW = SH * 1.5, SS = SW / 1536;
   s.addImage({ path: photo("solution_scene"), x: SX, y: SY, w: SW, h: SH, altText:
@@ -297,57 +367,83 @@ The radar watches the road behind the rider, and the handlebar light bar turns g
     text(s, d, { x: 9.25, y: y + 0.5, w: 3.3, h: 0.85, fontSize: 15, color: MUTED, objectName: `Step ${n} text` });
   });
   s.addNotes(
-`[2:10–2:50 · Our Solution: one near-miss, end to end]
+`[2:30–3:05 · Our Solution ① On the road]
 Let me show you one near-miss from start to finish.
 A delivery rider is about to turn left at the next intersection, to reach a customer. To do that, they have to cross the car lane.
 1. What they can't see: a car coming up fast behind them, in their blind spot. RideGuard's rear radar sees it and measures its distance and closing speed.
 2. The handlebar light turns red. The rider waits instead of turning, and the rear light flashes at the driver. The car passes, and nothing happens.
 3. The event goes straight to the cloud.
-Next: what happens when thousands of these events come together.`);
+Next: where that event goes.`);
 
-  // ===== 7. Solution: telemetry flow ======================================
-  s = pres.addSlide({ masterName: "Content dark", sectionTitle: "2. Our Solution" });
-  heading(s, "2 · Our Solution", "From every ride to every dashboard", DARK_L);
-  // telemetry_flow.png is 1536x1024; show px x 0-1490, y 185-835 at FK inches per px.
-  const FK = 0.0068, FX = 0.45, FY = 1.85;
-  s.addImage({ path: photo("telemetry_flow"), x: FX, y: FY, w: 1536 * FK, h: 1024 * FK,
-    sizing: { type: "crop", x: 0, y: 185 * FK, w: 1490 * FK, h: 650 * FK },
-    altText: "Many delivery riders in a city send data streams into one central cloud, which feeds three dashboards: a fleet map, risk charts and a city heat map of hot spots",
-    objectName: "Telemetry flow" });
-  { const fw = 1490 * FK, fh = 650 * FK; // soften the image edges into the slide
-    s.addImage({ data: fadeEdgeL, x: FX, y: FY, w: 0.6, h: fh, altText: "", objectName: "Fade left" });
-    s.addImage({ data: fadeEdgeR, x: FX + fw - 0.3, y: FY, w: 0.3, h: fh, altText: "", objectName: "Fade right" });
-    s.addImage({ data: fadeEdgeT, x: FX, y: FY, w: fw, h: 0.45, altText: "", objectName: "Fade top" });
-    s.addImage({ data: fadeEdgeB, x: FX, y: FY + fh - 0.5, w: fw, h: 0.5, altText: "", objectName: "Fade bottom" }); }
-  const fp = (x, y) => [FX + x * FK, FY + (y - 185) * FK];
-  const pill = (t, [x, y], w, name) => s.addText(t, { shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.18,
-    x, y, w, h: 0.4, fill: { color: SLATE, transparency: 15 }, line: { color: TEAL_LT, width: 1 }, color: LIGHT,
-    fontSize: 15, bold: true, fontFace: "Arial", align: "center", valign: "middle", margin: 0, objectName: name });
-  pill("Riders on the road", fp(60, 215), 2.3, "Riders label");
-  pill("RideGuard cloud", fp(790, 548), 2.0, "Cloud label");
-  [
-    ["Fleets", "Live map and rider safety scores", 300],
-    ["Insurers", "Real riding-risk data", 485],
-    ["Cities", "Maps of danger hot spots", 660],
-  ].forEach(([h, d, py], i) => {
-    const y = fp(0, py)[1] - 0.38;
-    text(s, [
-      { text: h, options: { bold: true, fontSize: 20, color: LIGHT, fontFace: "Arial", breakLine: true } },
-      { text: d, options: { fontSize: 15, color: MIST } },
-    ], { x: 10.75, y, w: 2.1, h: 0.8, objectName: `${h} caption` });
+  // ===== 8. Solution ②: in the cloud (architecture) =======================
+  s = pres.addSlide({ masterName: "Content light", sectionTitle: "2. Our Solution" });
+  heading(s, "2 · Our Solution", "Inside the RideGuard cloud");
+  tracker(s, 1);
+  const stages = [
+    [I.tower, "Devices", 1.85, ["RideGuard units send events over LTE", "Rides, near-misses and crashes"]],
+    [I.lock, "Authentication gateway", 2.25, ["Each device signs in with its own certificate", "Unknown or tampered devices are rejected"]],
+    [I.gears, "Event processing", 2.6, ["Check and remove duplicates", "Add the street, speed zone and time of day", "Tag as near-miss, crash or speeding"]],
+    [I.db, "Storage", 2.6, ["Time-series store: ride data", "Event database: incidents", "Map index: hot spots", "Personal details removed before sharing"]],
+    [I.plug, "APIs to dashboards", 1.85, ["Fleets, insurers and cities each get their own secure view"]],
+  ];
+  let cx = 0.6;
+  stages.forEach(([ic, h, w, items], k) => {
+    const y = 1.95, hh = 3.85;
+    card(s, cx, y, w, hh, LIGHT, `${h} card`);
+    iconCircle(s, cx + 0.2, y + 0.22, 0.6, k === 1 ? AMBER : TEAL, ic, h);
+    text(s, String(k + 1), { x: cx + w - 0.55, y: y + 0.22, w: 0.35, h: 0.4, fontSize: 18, bold: true, color: MIST,
+      align: "right", fontFace: "Arial", objectName: `${h} number` });
+    text(s, h, { x: cx + 0.2, y: y + 0.95, w: w - 0.35, h: 0.62, fontSize: 17, bold: true, color: INK, fontFace: "Arial",
+      objectName: `${h} title` });
+    text(s, items.map((t, n) => ({ text: t, options: { bullet: { indent: 12 }, breakLine: n < items.length - 1 } })),
+      { x: cx + 0.2, y: y + 1.65, w: w - 0.32, h: hh - 1.8, fontSize: 15, color: MUTED, paraSpaceAfter: 6, objectName: `${h} list` });
+    if (k < stages.length - 1) s.addShape(pres.shapes.RIGHT_ARROW, { x: cx + w + 0.03, y: y + 0.4, w: 0.18, h: 0.26,
+      fill: { color: AMBER }, line: { type: "none" }, objectName: `Arrow ${k + 1}` });
+    cx += w + 0.24;
   });
+  iconCircle(s, 0.6, 6.12, 0.5, AMBER, I.lockInk, "Security");
   text(s, [
-    { text: "Every near-miss ", options: { color: LIGHT } },
-    { text: "makes the risk map better for everyone.", options: { color: AMBER } },
-  ], { x: 0.6, y: 6.42, w: 12.1, h: 0.45, fontSize: 20, bold: true, valign: "middle", objectName: "Takeaway" });
+    { text: "Secure from the device to the dashboard: ", options: { bold: true, color: INK } },
+    { text: "encrypted links, signed updates, tamper detection.", options: { color: MUTED } },
+  ], { x: 1.25, y: 6.12, w: 11.4, h: 0.5, fontSize: 18, valign: "middle", objectName: "Security line" });
   s.addNotes(
-`[2:50–3:30 · Our Solution: from every ride to every dashboard]
-Now multiply that by every rider in the city. Every RideGuard device streams its rides, near-misses and crashes to the RideGuard cloud, and the cloud feeds three customers:
-FLEETS get a dashboard with a live map of every rider, rider safety scores, near-miss and incident reports, and speed zones they can update remotely.
-INSURERS get real riding-risk data, so they can price risk and cut claims.
-CITIES get maps of danger hot spots. 100 near-misses on one street show the city where to act.
-And riders get radar rear-collision and blind-spot warnings, a rear light that flashes at dangerous drivers, automatic crash alerts with location, and speed-zone warnings near schools and sidewalks.
-Every near-miss makes the risk map better for everyone.`);
+`[3:05–3:35 · Our Solution ② In the cloud]
+Here's where that near-miss goes, in five steps.
+1. The device sends the event over LTE.
+2. It enters through an authentication gateway. Every device signs in with its own certificate, so fake or tampered devices are rejected.
+3. Event processing checks the event, removes duplicates, adds context like the street, the speed zone and the time of day, and tags it as a near-miss, a crash or speeding.
+4. It's stored in the right place: ride data in a time-series store, incidents in an event database, and hot spots in a map index. Personal details are removed before anything is shared with insurers or cities.
+5. APIs give each customer their own secure view.
+It's secure from the device to the dashboard.`);
+
+  // ===== 9. Solution ③: on the dashboard ==================================
+  s = pres.addSlide({ masterName: "Content light", sectionTitle: "2. Our Solution" });
+  heading(s, "2 · Our Solution", "What a fleet manager sees");
+  tracker(s, 2);
+  card(s, 0.6, 1.9, 7.9, 4.94, LIGHT, "Dashboard frame");
+  s.addImage({ path: photo("dashboard_screen"), x: 0.6, y: 1.9, w: 7.9, h: 4.94, altText:
+    "RideGuard fleet dashboard mockup: summary tiles (48 active riders, 17 near-misses today, 0 crashes, average safety score 82), a live map with riders, hot spots and a school speed zone, an alerts feed and a rider safety-score table",
+    objectName: "Dashboard screen" });
+  [
+    [I.mapdot, "Live map", "Every rider, hot spot and speed zone in real time"],
+    [I.bell, "Instant alerts", "Near-misses, crashes and speeding as they happen"],
+    [I.rank, "Safety scores", "Coach riders before something happens"],
+    [I.route, "Speed zones", "Draw a zone once, and every device updates"],
+  ].forEach(([ic, h, d], k) => {
+    const y = 1.95 + k * 1.2;
+    iconCircle(s, 8.9, y + 0.02, 0.6, TEAL, ic, h);
+    text(s, h, { x: 9.7, y, w: 3.05, h: 0.4, fontSize: 19, bold: true, color: INK, fontFace: "Arial", objectName: `${h} title` });
+    text(s, d, { x: 9.7, y: y + 0.42, w: 3.05, h: 0.62, fontSize: 15, color: MUTED, objectName: `${h} text` });
+  });
+  text(s, "Illustrative data", { x: 6.5, y: 6.88, w: 2.0, h: 0.25, fontSize: 10, color: MUTED, align: "right", objectName: "Data note" });
+  s.addNotes(
+`[3:35–4:05 · Our Solution ③ On the dashboard]
+And this is what the fleet manager sees.
+At the top: active riders, near-misses today, crashes and the fleet's average safety score.
+The live map shows every rider, the hot spots and the speed zones. Here's Rider 12's near-miss from a minute ago.
+On the right, alerts as they happen, and every rider's safety score, so the fleet can coach riders before something happens.
+Speed zones are drawn once, and every device updates remotely.
+(The numbers on screen are illustrative.)`);
 
   // ===== 7. Competition table =============================================
   pres.addSection({ title: "3. Competition & Unique Value" });
@@ -378,7 +474,7 @@ Every near-miss makes the risk map better for everyone.`);
   text(s, "Only RideGuard combines rider alerts, crash response, speed zones and fleet data, on any bike, for under $100.",
     { x: 1.4, y: 5.92, w: 11.3, h: 0.66, fontSize: 18, bold: true, color: INK, valign: "middle", objectName: "Takeaway text" });
   s.addNotes(
-`[3:30–4:10 · Competition]
+`[4:05–4:45 · Competition]
 Here's the landscape. Segway's radar only works on Segways. Garmin Varia is a great bike radar, but it costs 300 dollars and it only warns. Drover AI does speed zones and fleet data for shared scooters. Rider Dome does alerts and fleet data for motorcycles.
 Each covers one or two pieces. RideGuard is the only one that combines alerts, crash response, speed zones and fleet data, on any bike, for under 100 dollars.`);
 
@@ -406,7 +502,7 @@ Each covers one or two pieces. RideGuard is the only one that combines alerts, c
     text(s, d, { x: 6.45, y: y + 0.42, w: 6.25, h: 0.6, fontSize: 16, color: MIST, objectName: `${h} text` });
   });
   s.addNotes(
-`[4:10–4:45 · Unique Value]
+`[4:45–5:20 · Unique Value]
 Why do we win? First, the full package: alerts, crash response, speed zones and fleet data in one device.
 Second, price: it costs about 50 to 70 dollars to build, so we sell it under 100 dollars plus 8 to 10 dollars a month. That's about a third of the price of camera systems.
 Third, it works on any bike. Fourth, we're radar first: it works at night, in rain and in glare, with no privacy problems from filming people.
@@ -452,7 +548,7 @@ And fifth, it's secure by design: signed updates, encryption and tamper detectio
     { text: "sold to fleets for under $100", options: { color: LIGHT } },
   ], { x: 0.6, y: 6.45, w: 5.8, h: 0.42, fontSize: 18, bold: true, valign: "middle", objectName: "Cost line" });
   text(s, "Concept render", { x: 10.7, y: 6.55, w: 2.0, h: 0.3, fontSize: 10, color: INK, align: "right", objectName: "Render note" });
-  s.addNotes("[4:45–5:15 · Demo, then the live demo]\nHere’s what’s inside. A radar that sees cars behind you, a small processor that decides what’s dangerous, and a cellular chip that calls for help. All of it costs us under 70 dollars. Now let me show you it working.");
+  s.addNotes("[5:20–5:50 · Demo, then the live demo]\nHere’s what’s inside. A radar that sees cars behind you, a small processor that decides what’s dangerous, and a cellular chip that calls for help. All of it costs us under 70 dollars. Now let me show you it working.");
 
   // ===== 9. Roadmap ======================================================
   pres.addSection({ title: "5. Roadmap" });
