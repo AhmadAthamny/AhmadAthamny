@@ -268,38 +268,43 @@ RideGuard is a clip-on safety device for any e-bike or scooter.
 It warns riders before a crash, calls for help after one, and gives fleets the data to prevent the next one.
 The radar watches the road behind the rider, and the handlebar light bar turns green, yellow or red as a car closes in.`);
 
-  // ===== 6. Solution: one near-miss, three customers ======================
+  // ===== 6. Solution: one near-miss, one scene ============================
   s = pres.addSlide({ masterName: "Content light", sectionTitle: "2. Our Solution" });
-  heading(s, "2 · Our Solution", "One near-miss, three customers");
-  // Connector across the three panels: one event flows left to right.
-  s.addShape(pres.shapes.LINE, { x: 0.6, y: 2.02, w: 12.13, h: 0, line: { color: MUTED, width: 1.5, endArrowType: "triangle" },
-    objectName: "Story connector" });
-  text(s, "One event → three customers", { x: 4.62, y: 1.82, w: 4.1, h: 0.4, fontSize: 16, bold: true, color: TEAL,
-    align: "center", valign: "middle", fill: { color: BG }, objectName: "Connector label" });
-  [
-    [I.rider, TEAL, "Riders", "rider_alert", "Handlebar unit with its LED bar glowing red as a warning",
-      "A car closes in at 40 km/h. The rider gets a warning."],
-    [I.fleet, SLATE, "Fleets", "fleet_dashboard", "Fleet dashboard mockup: map with a red pin, a near-miss alert for Rider #12 at 08:42, and a safety score of 82/100",
-      "The fleet sees the near-miss in real time."],
-    [I.city, MUTED, "Insurers & cities", "city_hotspots", "Stylized city map with red and orange hot spots along one avenue",
-      "100 near-misses on one street show the city where to act."],
-  ].forEach(([ic, col, h, img, alt, cap], i) => {
-    const x = 0.6 + i * 4.14, y = 2.4;
-    card(s, x, y, 3.85, 4.15, LIGHT, `${h} card`);
-    iconCircle(s, x + 0.25, y + 0.22, 0.55, col, ic, h);
-    text(s, h, { x: x + 0.95, y: y + 0.22, w: 2.7, h: 0.55, fontSize: 20, bold: true, color: INK, fontFace: "Arial",
-      valign: "middle", objectName: `${h} title` });
-    s.addImage({ path: photo(img), x: x + 0.25, y: y + 0.95, w: 3.35, h: 2.25, sizing: { type: "cover", w: 3.35, h: 2.25 },
-      altText: alt, objectName: `${h} visual` });
-    text(s, cap, { x: x + 0.25, y: y + 3.35, w: 3.35, h: 0.85, fontSize: 16, color: INK, objectName: `${h} caption` });
+  heading(s, "2 · Our Solution", "One near-miss, end to end");
+  // Scene image (1536x1024 px) with numbered badges pinned to its features.
+  const SX = 0.6, SY = 1.85, SH = 4.85, SW = SH * 1.5, SS = SW / 1536;
+  s.addImage({ path: photo("solution_scene"), x: SX, y: SY, w: SW, h: SH, altText:
+    "Top-down street scene: a delivery rider on an e-bike; radar waves from the bike's rear reach a car closing in from behind, highlighted in red; the handlebar device glows red and streams data to a cloud",
+    objectName: "Solution scene" });
+  const steps6 = [
+    ["Radar spots the car", "Waves from the rear unit measure the car’s distance and closing speed", [560, 600]],
+    ["The light turns red", "The rider is warned in time, and the rear light flashes at the driver", [930, 500]],
+    ["The cloud gets the event", "The fleet sees the near-miss live, and cities see where they cluster", [1335, 225]],
+  ];
+  card(s, 8.25, SY, 4.48, SH, LIGHT, "Steps card");
+  steps6.forEach(([h, d, [bx, by]], i) => {
+    const n = String(i + 1);
+    // badge on the image
+    s.addText(n, { shape: pres.shapes.OVAL, x: SX + bx * SS - 0.19, y: SY + by * SS - 0.19, w: 0.38, h: 0.38,
+      fill: { color: AMBER }, line: { color: LIGHT, width: 1.5 }, color: INK, fontSize: 15, bold: true, fontFace: "Arial",
+      align: "center", valign: "middle", margin: 0, objectName: `Badge ${n}` });
+    // matching row in the card
+    const y = SY + 0.35 + i * 1.5;
+    s.addText(n, { shape: pres.shapes.OVAL, x: 8.55, y, w: 0.5, h: 0.5, fill: { color: AMBER }, line: { type: "none" },
+      color: INK, fontSize: 18, bold: true, fontFace: "Arial", align: "center", valign: "middle", margin: 0, objectName: `Step ${n} badge` });
+    text(s, h, { x: 9.25, y: y + 0.02, w: 3.3, h: 0.45, fontSize: 20, bold: true, color: INK, fontFace: "Arial", objectName: `Step ${n} title` });
+    text(s, d, { x: 9.25, y: y + 0.5, w: 3.3, h: 0.85, fontSize: 15, color: MUTED, objectName: `Step ${n} text` });
   });
   s.addNotes(
-`[2:10–3:00 · Our Solution: one near-miss, three customers]
-Let me follow one near-miss from left to right.
-RIDERS: A car closes in at 40 km/h, and the rider gets a warning. The rider gets radar rear-collision and blind-spot warnings on the handlebar, a rear light that flashes at dangerous drivers, automatic crash alerts with location, and speed-zone warnings near schools and sidewalks.
-FLEETS: The fleet sees the near-miss in real time. Their dashboard has a live map of every rider, rider safety scores, near-miss and incident reports, and speed zones they can update remotely.
-INSURERS & CITIES: 100 near-misses on one street show the city where to act. Insurers and cities get real riding-risk data and maps of danger hot spots.
-So one event creates value for three customers.`);
+`[2:10–3:00 · Our Solution: one near-miss, end to end]
+Let me show you one near-miss from start to finish.
+1. A car is closing in fast behind a delivery rider. RideGuard's rear radar sees it and measures its distance and closing speed.
+2. The handlebar light turns red, so the rider is warned in time, and the rear light flashes at the driver.
+3. The event goes straight to the cloud.
+That one event creates value for three customers:
+RIDERS get radar rear-collision and blind-spot warnings on the handlebar, a rear light that flashes at dangerous drivers, automatic crash alerts with location, and speed-zone warnings near schools and sidewalks.
+FLEETS see the near-miss in real time. Their dashboard has a live map of every rider, rider safety scores, near-miss and incident reports, and speed zones they can update remotely.
+INSURERS & CITIES get real riding-risk data and maps of danger hot spots. 100 near-misses on one street show the city where to act.`);
 
   // ===== 7. Competition table =============================================
   pres.addSection({ title: "3. Competition & Unique Value" });

@@ -146,6 +146,26 @@ IMAGES = {
         "bottom housing well above the bottom edge; the left half is empty background for "
         "labels. Premium industrial-design render, soft studio lighting, realistic materials, "
         "sharp focus. No text, no labels, no numbers, no logos, no watermarks, no people.")},
+    # Slide 6 (v2): one scene - radar waves, red light, telemetry to the cloud
+    "solution_scene": {"size": "1536x1024", "prompt": (
+        "Top-down bird's-eye view of a city street, rendered as a clean, modern 3D "
+        "visualization like a self-driving car display, with soft realistic lighting. Colour "
+        "palette: slate navy #34475A asphalt, light grey #E3E8ED sidewalks and building roofs, "
+        "teal #177E72 accents, warm amber #F2A33A and red #C0433E for danger. Layout: a straight "
+        "two-lane road with a marked bike lane runs from the bottom of the frame to the top. In "
+        "the centre of the frame, a delivery rider on an electric bike with an insulated "
+        "delivery box rides in the bike lane, heading up the frame. On the bike's handlebar a "
+        "small device glows bright red. Close behind the bike (below it in the frame) a dark "
+        "car is approaching fast, with a subtle motion trail. From the rear of the bike, "
+        "translucent teal radar wave arcs (concentric semicircles) spread backward and wash "
+        "over the approaching car, and the car is highlighted with a glowing amber-red outline "
+        "as the detected threat. From the bike's device, a thin glowing teal dotted data stream "
+        "rises diagonally to a soft white stylised cloud floating in the upper-right corner of "
+        "the frame, with a few small glowing data dots travelling along it. A few parked cars, "
+        "street trees and a crosswalk around the scene. Keep the bike, car, waves and cloud "
+        "large and clearly readable, with generous space around them. Calm, premium, "
+        "uncluttered. No text, no letters, no numbers, no logos, no brand names, no "
+        "watermarks.")},
     "closing_riders": {"size": "1536x1024", "prompt": (
         "Wide cinematic photograph of two delivery riders on electric bikes riding calmly in "
         "a protected bike lane at golden hour in a Mediterranean city, cars passing at a safe "
