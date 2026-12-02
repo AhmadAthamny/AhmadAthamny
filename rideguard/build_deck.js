@@ -288,6 +288,47 @@ RideGuard is a clip-on safety device for any e-bike or scooter.
 It warns riders before a crash, calls for help after one, and gives fleets the data to prevent the next one.
 The radar watches the road behind the rider, and the handlebar light bar turns green, yellow or red as a car closes in.`);
 
+  // ===== 6. Solution: what's inside the device ===========================
+  s = pres.addSlide({ masterName: "Content dark", sectionTitle: "2. Our Solution" });
+  heading(s, "2 · Our Solution", "What’s inside RideGuard", DARK_L);
+  text(s, "Six parts, under $70 to build", { x: 0.6, y: 1.68, w: 4.0, h: 0.36, fontSize: 18, color: MIST, objectName: "Subtitle" });
+  // Exploded render: 1536x1024 px placed at (IX, IY), IS inches per pixel; soft slate fades blend its edges.
+  const IX = 4.6, IY = 1.68, IW = W - IX, IS = IW / 1536, IH = 1024 * IS;
+  s.addImage({ path: photo("exploded_device"), x: IX, y: IY, w: IW, h: IH, altText:
+    "Exploded concept render of the RideGuard device: lid with radar window and red tail light, radar board, processor board, LTE and GPS module, motion sensor, battery and matching bottom housing",
+    objectName: "Exploded render" });
+  s.addImage({ data: fadeEdgeL, x: IX, y: IY, w: 1.6, h: IH, altText: "", objectName: "Left fade" });
+  s.addImage({ data: fadeEdgeT, x: IX, y: IY, w: IW, h: 0.8, altText: "", objectName: "Top fade" });
+  s.addImage({ data: fadeEdgeB, x: IX, y: 6.6, w: IW, h: 0.9, altText: "", objectName: "Bottom fade" });
+  const px = (x, y) => [IX + x * IS, IY + y * IS];
+  [
+    ["Tail light + radar window", "flashes at dangerous drivers", px(866, 190), "~$8"],
+    ["24 GHz radar", "sees cars coming from behind", px(913, 310), "~$15"],
+    ["ESP32 processor", "decides what’s a threat", px(1000, 400), "~$4"],
+    ["LTE + GPS module", "sends location and alerts", px(900, 520), "~$15"],
+    ["Motion sensor", "detects crashes and falls", px(943, 618), "~$2"],
+    ["Backup battery", "keeps working if the bike dies", px(900, 690), "~$5"],
+  ].forEach(([name, desc, [tx, ty], price], i) => {
+    const y = 2.25 + i * 0.7;
+    text(s, price, { x: 3.55, y: y + 0.01, w: 0.8, h: 0.32, fontSize: 16, bold: true, color: AMBER, align: "right",
+      fontFace: "Arial", objectName: `Price ${i + 1}` });
+    text(s, [
+      { text: name, options: { bold: true, fontSize: 16, color: LIGHT, fontFace: "Arial", breakLine: true } },
+      { text: desc, options: { fontSize: 14, color: MIST } },
+    ], { x: 0.6, y, w: 3.75, h: 0.6, objectName: `Label ${i + 1}` });
+    const x1 = 4.45, y1 = y + 0.14;
+    s.addShape(pres.shapes.LINE, { x: x1, y: Math.min(y1, ty), w: tx - x1, h: Math.abs(ty - y1),
+      flipV: ty < y1, line: { color: AMBER, width: 1 }, objectName: `Leader ${i + 1}` });
+    s.addShape(pres.shapes.OVAL, { x: tx - 0.05, y: ty - 0.05, w: 0.1, h: 0.1, fill: { color: AMBER },
+      line: { type: "none" }, objectName: `Leader ${i + 1} end` });
+  });
+  text(s, [
+    { text: "~$50–70 in parts → ", options: { color: AMBER } },
+    { text: "sold to fleets for under $100", options: { color: LIGHT } },
+  ], { x: 0.6, y: 6.45, w: 5.8, h: 0.42, fontSize: 18, bold: true, valign: "middle", objectName: "Cost line" });
+  text(s, "Concept render", { x: 10.7, y: 6.55, w: 2.0, h: 0.3, fontSize: 10, color: INK, align: "right", objectName: "Render note" });
+  s.addNotes("[2:00–2:30 · Our Solution: what’s inside]\nHere’s what’s inside. A radar that sees cars behind you, a small processor that decides what’s dangerous, and a cellular chip that calls for help. All of it costs us under 70 dollars. Now let’s see how it all fits together.");
+
   // ===== 6. Solution overview: road -> cloud -> dashboards ================
   s = pres.addSlide({ masterName: "Content dark", sectionTitle: "2. Our Solution" });
   heading(s, "2 · Our Solution", "From every ride to every dashboard", DARK_L);
@@ -331,7 +372,7 @@ The radar watches the road behind the rider, and the handlebar light bar turns g
     { text: "makes the risk map better for everyone.", options: { color: AMBER } },
   ], { x: 0.6, y: 6.45, w: 12.1, h: 0.42, fontSize: 20, bold: true, valign: "middle", objectName: "Takeaway" });
   s.addNotes(
-`[2:00–2:30 · Our Solution: the whole system]
+`[2:30–2:55 · Our Solution: the whole system]
 Here's RideGuard in one picture, in three parts.
 1. On the road: every rider's device watches the traffic behind them and sends every ride, near-miss and crash.
 2. In the cloud: all of it arrives in the RideGuard cloud.
@@ -367,7 +408,7 @@ Every near-miss makes the risk map better for everyone. Let me zoom in on each p
     text(s, d, { x: 9.25, y: y + 0.5, w: 3.3, h: 0.85, fontSize: 15, color: MUTED, objectName: `Step ${n} text` });
   });
   s.addNotes(
-`[2:30–3:05 · Our Solution ① On the road]
+`[2:55–3:30 · Our Solution ① On the road]
 Let me show you one near-miss from start to finish.
 A delivery rider is about to turn left at the next intersection, to reach a customer. To do that, they have to cross the car lane.
 1. What they can't see: a car coming up fast behind them, in their blind spot. RideGuard's rear radar sees it and measures its distance and closing speed.
@@ -407,7 +448,7 @@ Next: where that event goes.`);
     { text: "encrypted links, signed updates, tamper detection.", options: { color: MUTED } },
   ], { x: 1.25, y: 6.12, w: 11.4, h: 0.5, fontSize: 18, valign: "middle", objectName: "Security line" });
   s.addNotes(
-`[3:05–3:35 · Our Solution ② In the cloud]
+`[3:30–4:00 · Our Solution ② In the cloud]
 Here's where that near-miss goes, in five steps.
 1. The device sends the event over LTE.
 2. It enters through an authentication gateway. Every device signs in with its own certificate, so fake or tampered devices are rejected.
@@ -437,7 +478,7 @@ It's secure from the device to the dashboard.`);
   });
   text(s, "Illustrative data", { x: 6.5, y: 6.88, w: 2.0, h: 0.25, fontSize: 10, color: MUTED, align: "right", objectName: "Data note" });
   s.addNotes(
-`[3:35–4:05 · Our Solution ③ On the dashboard]
+`[4:00–4:30 · Our Solution ③ On the dashboard]
 And this is what the fleet manager sees.
 At the top: active riders, near-misses today, crashes and the fleet's average safety score.
 The live map shows every rider, the hot spots and the speed zones. Here's Rider 12's near-miss from a minute ago.
@@ -474,7 +515,7 @@ Speed zones are drawn once, and every device updates remotely.
   text(s, "Only RideGuard combines rider alerts, crash response, speed zones and fleet data, on any bike, for under $100.",
     { x: 1.4, y: 5.92, w: 11.3, h: 0.66, fontSize: 18, bold: true, color: INK, valign: "middle", objectName: "Takeaway text" });
   s.addNotes(
-`[4:05–4:45 · Competition]
+`[4:30–5:10 · Competition]
 Here's the landscape. Segway's radar only works on Segways. Garmin Varia is a great bike radar, but it costs 300 dollars and it only warns. Drover AI does speed zones and fleet data for shared scooters. Rider Dome does alerts and fleet data for motorcycles.
 Each covers one or two pieces. RideGuard is the only one that combines alerts, crash response, speed zones and fleet data, on any bike, for under 100 dollars.`);
 
@@ -502,58 +543,17 @@ Each covers one or two pieces. RideGuard is the only one that combines alerts, c
     text(s, d, { x: 6.45, y: y + 0.42, w: 6.25, h: 0.6, fontSize: 16, color: MIST, objectName: `${h} text` });
   });
   s.addNotes(
-`[4:45–5:20 · Unique Value]
+`[5:10–5:45 · Unique Value]
 Why do we win? First, the full package: alerts, crash response, speed zones and fleet data in one device.
 Second, price: it costs about 50 to 70 dollars to build, so we sell it under 100 dollars plus 8 to 10 dollars a month. That's about a third of the price of camera systems.
 Third, it works on any bike. Fourth, we're radar first: it works at night, in rain and in glare, with no privacy problems from filming people.
-And fifth, it's secure by design: signed updates, encryption and tamper detection.`);
-
-  // ===== A. Demo: what's inside ===========================================
-  pres.addSection({ title: "4. Demo" });
-  s = pres.addSlide({ masterName: "Content dark", sectionTitle: "4. Demo" });
-  heading(s, "4 · Demo", "What’s inside RideGuard", DARK_L);
-  text(s, "Six parts, under $70 to build", { x: 0.6, y: 1.68, w: 4.0, h: 0.36, fontSize: 18, color: MIST, objectName: "Subtitle" });
-  // Exploded render: 1536x1024 px placed at (IX, IY), IS inches per pixel; soft slate fades blend its edges.
-  const IX = 4.6, IY = 1.68, IW = W - IX, IS = IW / 1536, IH = 1024 * IS;
-  s.addImage({ path: photo("exploded_device"), x: IX, y: IY, w: IW, h: IH, altText:
-    "Exploded concept render of the RideGuard device: lid with radar window and red tail light, radar board, processor board, LTE and GPS module, motion sensor, battery and matching bottom housing",
-    objectName: "Exploded render" });
-  s.addImage({ data: fadeEdgeL, x: IX, y: IY, w: 1.6, h: IH, altText: "", objectName: "Left fade" });
-  s.addImage({ data: fadeEdgeT, x: IX, y: IY, w: IW, h: 0.8, altText: "", objectName: "Top fade" });
-  s.addImage({ data: fadeEdgeB, x: IX, y: 6.6, w: IW, h: 0.9, altText: "", objectName: "Bottom fade" });
-  const px = (x, y) => [IX + x * IS, IY + y * IS];
-  [
-    ["Tail light + radar window", "flashes at dangerous drivers", px(866, 190), "~$8"],
-    ["24 GHz radar", "sees cars coming from behind", px(913, 310), "~$15"],
-    ["ESP32 processor", "decides what’s a threat", px(1000, 400), "~$4"],
-    ["LTE + GPS module", "sends location and alerts", px(900, 520), "~$15"],
-    ["Motion sensor", "detects crashes and falls", px(943, 618), "~$2"],
-    ["Backup battery", "keeps working if the bike dies", px(900, 690), "~$5"],
-  ].forEach(([name, desc, [tx, ty], price], i) => {
-    const y = 2.25 + i * 0.7;
-    text(s, price, { x: 3.55, y: y + 0.01, w: 0.8, h: 0.32, fontSize: 16, bold: true, color: AMBER, align: "right",
-      fontFace: "Arial", objectName: `Price ${i + 1}` });
-    text(s, [
-      { text: name, options: { bold: true, fontSize: 16, color: LIGHT, fontFace: "Arial", breakLine: true } },
-      { text: desc, options: { fontSize: 14, color: MIST } },
-    ], { x: 0.6, y, w: 3.75, h: 0.6, objectName: `Label ${i + 1}` });
-    const x1 = 4.45, y1 = y + 0.14;
-    s.addShape(pres.shapes.LINE, { x: x1, y: Math.min(y1, ty), w: tx - x1, h: Math.abs(ty - y1),
-      flipV: ty < y1, line: { color: AMBER, width: 1 }, objectName: `Leader ${i + 1}` });
-    s.addShape(pres.shapes.OVAL, { x: tx - 0.05, y: ty - 0.05, w: 0.1, h: 0.1, fill: { color: AMBER },
-      line: { type: "none" }, objectName: `Leader ${i + 1} end` });
-  });
-  text(s, [
-    { text: "~$50–70 in parts → ", options: { color: AMBER } },
-    { text: "sold to fleets for under $100", options: { color: LIGHT } },
-  ], { x: 0.6, y: 6.45, w: 5.8, h: 0.42, fontSize: 18, bold: true, valign: "middle", objectName: "Cost line" });
-  text(s, "Concept render", { x: 10.7, y: 6.55, w: 2.0, h: 0.3, fontSize: 10, color: INK, align: "right", objectName: "Render note" });
-  s.addNotes("[5:20–5:50 · Demo, then the live demo]\nHere’s what’s inside. A radar that sees cars behind you, a small processor that decides what’s dangerous, and a cellular chip that calls for help. All of it costs us under 70 dollars. Now let me show you it working.");
+And fifth, it's secure by design: signed updates, encryption and tamper detection.
+(Now switch to the live demo: approaching car, crash, dashboard.)`);
 
   // ===== 9. Roadmap ======================================================
-  pres.addSection({ title: "5. Roadmap" });
-  s = pres.addSlide({ masterName: "Content light", sectionTitle: "5. Roadmap" });
-  heading(s, "5 · Roadmap", "From prototype to European cities in two years");
+  pres.addSection({ title: "4. Roadmap" });
+  s = pres.addSlide({ masterName: "Content light", sectionTitle: "4. Roadmap" });
+  heading(s, "4 · Roadmap", "From prototype to European cities in two years");
   const phases = [
     ["MONTHS 0–3", "Prototype", ["Working prototype", "First talks with delivery fleets (Wolt, local couriers)"]],
     ["MONTHS 3–6", "Tel Aviv pilot", ["50 bikes with one Tel Aviv fleet", "Measure near-misses, crashes and rider feedback"]],
