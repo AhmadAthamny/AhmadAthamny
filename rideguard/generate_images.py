@@ -57,6 +57,37 @@ IMAGES = {
         "camera. Its face has a smooth dark flat radar window in the upper half and a wide "
         "glowing red LED tail light in the lower half. Three-quarter view, razor sharp. "
         f"{STUDIO} {NO_TEXT}")},
+    # Slide 6, panel 1: the same handlebar unit, LED bar fully red (warning state)
+    "rider_alert": {"size": "1536x1024", "ref": "device_handlebar", "prompt": (
+        "The exact same handlebar safety unit, handlebar, camera angle, lighting and slate "
+        "blue-grey background as the reference image, but now in its danger-warning state: "
+        "EVERY LED segment in the light bar glows bright red (no green, no amber), with a soft "
+        "red glow spilling onto the matte graphite body. Move in closer so the unit fills the "
+        f"centre of the frame with a little space around it. Photorealistic. {NO_TEXT}")},
+    # Slide 6, panel 2: fleet dashboard mockup (flat UI, on-brand colours)
+    "fleet_dashboard": {"size": "1536x1024", "prompt": (
+        "A clean, flat, modern fleet-safety web dashboard UI mockup shown straight-on, filling "
+        "the whole frame, no device frame, no browser chrome. Colour palette strictly: deep "
+        "slate navy #34475A sidebar strip on the left with a few simple white line icons, light "
+        "grey #E3E8ED page background, off-white #F4F6F8 rounded cards, teal #177E72 accents, "
+        "one red #C0433E danger colour. Left two thirds: a simple flat stylised city street map "
+        "in light greys with white streets and a thin teal route line, with one large red map "
+        "pin. Right third, stacked: (1) an alert card with a red dot and the text "
+        "\"Near-miss\" in bold red and below it \"Rider #12 · 08:42\" in dark navy; (2) a "
+        "safety score card with a teal circular progress ring around the large bold text "
+        "\"82/100\" and the small label \"Score\". Those are the ONLY words in the image: no "
+        "other text, no logos, no brand names, no placeholder text. Large, minimal, few "
+        "elements, generous spacing, crisp vector style.")},
+    # Slide 6, panel 3: stylised city hot-spot map
+    "city_hotspots": {"size": "1536x1024", "prompt": (
+        "A flat, minimal, stylised top-down city map illustration in vector style, filling the "
+        "frame: light grey #E3E8ED city blocks, white streets in an irregular grid, one wider "
+        "main avenue running diagonally across the map, a couple of soft teal #177E72 park "
+        "blocks and a pale blue-grey river edge. Along the main avenue, four glowing translucent "
+        "hot-spot circles of different sizes in red #C0433E and orange #F2A33A, like a heat map "
+        "of danger points, the largest one red. Deep slate navy #34475A thin outlines. Clean, "
+        "calm, generous spacing, no buildings in 3D, no real city, no map tiles. "
+        f"{NO_TEXT}")},
     "closing_riders": {"size": "1536x1024", "prompt": (
         "Wide cinematic photograph of two delivery riders on electric bikes riding calmly in "
         "a protected bike lane at golden hour in a Mediterranean city, cars passing at a safe "
