@@ -16,7 +16,7 @@ const Fa = require("react-icons/fa6");
 
 const ROOT = __dirname;
 const PHOTOS = path.join(ROOT, "assets", "photos");
-const OUT = path.join(ROOT, "RideGuard_Pitch.pptx");
+const OUT = path.join(ROOT, "RideGuard_Pitch_v2.pptx"); // v1 kept as RideGuard_Pitch.pptx
 const APPLY_THEME = path.join(__dirname, "apply_theme.js"); // from the pptx skill
 
 // ------------------------------------------------------------------ theme --
@@ -139,6 +139,8 @@ async function build() {
   };
   for (const [k, [comp, hex]] of Object.entries(iconSpec)) I[k] = await icon(comp, hex);
   const fadeLeft = await gradient("left", 1600, 900, true, [["0%", 0.94], ["45%", 0.82], ["70%", 0.15], ["100%", 0]]);
+  const fadeEdgeL = await gradient("edgeL", 400, 1000, true, [["0%", 1], ["100%", 0]]);
+  const fadeEdgeT = await gradient("edgeT", 1600, 200, false, [["0%", 1], ["100%", 0]]);
   const fadeTop = await gradient("top", 1600, 900, false, [["0%", 0.94], ["50%", 0.75], ["72%", 0], ["100%", 0]]);
 
   // ===== 1. Title =========================================================
@@ -361,10 +363,49 @@ Second, price: it costs about 50 to 70 dollars to build, so we sell it under 100
 Third, it works on any bike. Fourth, we're radar first: it works at night, in rain and in glare, with no privacy problems from filming people.
 And fifth, it's secure by design: signed updates, encryption and tamper detection.`);
 
+  // ===== A. Demo: what's inside ===========================================
+  pres.addSection({ title: "4. Demo" });
+  s = pres.addSlide({ masterName: "Content dark", sectionTitle: "4. Demo" });
+  heading(s, "4 · Demo", "What’s inside RideGuard", DARK_L);
+  text(s, "Six parts, under $70 to build", { x: 0.6, y: 1.68, w: 4.0, h: 0.36, fontSize: 18, color: MIST, objectName: "Subtitle" });
+  // Exploded render: 1536x1024 px placed at (IX, IY), IS inches per pixel; soft slate fades blend its edges.
+  const IX = 4.6, IY = 1.68, IW = W - IX, IS = IW / 1536, IH = 1024 * IS;
+  s.addImage({ path: photo("exploded_view"), x: IX, y: IY, w: IW, h: IH, altText:
+    "Exploded concept render of RideGuard: cover with LED bar, radar board, processor board, LTE and GPS module, motion sensor, battery, rear housing with clamp, and a cabled handlebar unit",
+    objectName: "Exploded render" });
+  s.addImage({ data: fadeEdgeL, x: IX, y: IY, w: 1.6, h: IH, altText: "", objectName: "Left fade" });
+  s.addImage({ data: fadeEdgeT, x: IX, y: IY, w: IW, h: 0.8, altText: "", objectName: "Top fade" });
+  const px = (x, y) => [IX + x * IS, IY + y * IS];
+  [
+    ["24 GHz radar", "sees cars coming from behind", px(882, 352)],
+    ["ESP32 processor", "decides what’s a threat", px(905, 432)],
+    ["LTE + GPS module", "sends location and alerts", px(842, 512)],
+    ["Motion sensor", "detects crashes and falls", px(878, 590)],
+    ["Backup battery", "keeps working if the bike dies", px(905, 655)],
+    ["Handlebar unit", "lights, buzzer, “I’m OK” button", px(474, 800)],
+  ].forEach(([name, desc, [tx, ty]], i) => {
+    const y = 2.25 + i * 0.7;
+    text(s, [
+      { text: name, options: { bold: true, fontSize: 16, color: LIGHT, fontFace: "Arial", breakLine: true } },
+      { text: desc, options: { fontSize: 14, color: MIST } },
+    ], { x: 0.6, y, w: 3.75, h: 0.6, objectName: `Label ${i + 1}` });
+    const x1 = 4.45, y1 = y + 0.14;
+    s.addShape(pres.shapes.LINE, { x: x1, y: Math.min(y1, ty), w: tx - x1, h: Math.abs(ty - y1),
+      flipV: ty < y1, line: { color: MIST, width: 1 }, objectName: `Leader ${i + 1}` });
+    s.addShape(pres.shapes.OVAL, { x: tx - 0.05, y: ty - 0.05, w: 0.1, h: 0.1, fill: { color: AMBER },
+      line: { type: "none" }, objectName: `Leader ${i + 1} end` });
+  });
+  text(s, [
+    { text: "~$50–70 in parts → ", options: { color: AMBER } },
+    { text: "sold to fleets for under $100", options: { color: LIGHT } },
+  ], { x: 0.6, y: 6.45, w: 6.4, h: 0.42, fontSize: 18, bold: true, valign: "middle", objectName: "Cost line" });
+  text(s, "Concept render", { x: 10.7, y: 6.55, w: 2.0, h: 0.3, fontSize: 10, color: MIST, align: "right", objectName: "Render note" });
+  s.addNotes("Here’s what’s inside. A radar that sees cars behind you, a small processor that decides what’s dangerous, and a cellular chip that calls for help. All of it costs us under 70 dollars. Now let me show you it working.");
+
   // ===== 9. Roadmap ======================================================
-  pres.addSection({ title: "4. Roadmap" });
-  s = pres.addSlide({ masterName: "Content light", sectionTitle: "4. Roadmap" });
-  heading(s, "4 · Roadmap", "From prototype to European cities in two years");
+  pres.addSection({ title: "5. Roadmap" });
+  s = pres.addSlide({ masterName: "Content light", sectionTitle: "5. Roadmap" });
+  heading(s, "5 · Roadmap", "From prototype to European cities in two years");
   const phases = [
     ["MONTHS 0–3", "Prototype", ["Working prototype", "First talks with delivery fleets (Wolt, local couriers)"]],
     ["MONTHS 3–6", "Tel Aviv pilot", ["50 bikes with one Tel Aviv fleet", "Measure near-misses, crashes and rider feedback"]],
