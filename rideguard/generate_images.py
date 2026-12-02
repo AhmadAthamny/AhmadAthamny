@@ -120,6 +120,32 @@ IMAGES = {
         "cable, filling that area with the same smooth slate blue-gray background. Keep the "
         "vertical exploded column on the right EXACTLY as it is, same position, size, parts, "
         "lighting and camera angle. Nothing new added. No text, no labels, no logos.")},
+    # Demo slide (final v2): device only, cover and base share one footprint, no mount
+    "exploded_device": {"size": "1536x1024", "ref": "exploded_column", "prompt": (
+        "Match the reference image's style, colours, lighting, camera angle and slate blue-gray "
+        "background, but redesign the exploded device so its enclosure is consistent. "
+        "Photorealistic exploded-view product render of ONE compact rounded-square electronic "
+        "safety device, three-quarter view from slightly above, its layers floating apart in a "
+        "vertical stack along one axis, evenly spaced with clear gaps. EVERY layer lies flat and "
+        "horizontal, parallel to the others, seen in the same perspective from slightly above, "
+        "centred on the same vertical axis. From top to bottom: (1) TOP COVER / LID: a matte "
+        "dark-graphite rounded-square lid lying flat like the other layers (about 7 cm x 7 cm, "
+        "1 cm deep, NOT standing upright, NOT facing the camera), its top surface showing a "
+        "smooth dark radar window over most of it and a wide red LED tail-light strip glowing "
+        "red along its front edge; it is the exact lid of the bottom tray, the same outline, "
+        "size and corner radius, drawn in the same perspective; (2) a square radar sensor board with a grid of tiny gold antenna "
+        "patches; (3) a green circuit board with a square processor chip; (4) a green board with "
+        "a metal-shielded cellular modem and a square ceramic GPS antenna; (5) a tiny "
+        "motion-sensor chip on a small green board; (6) a slim flat silver battery pack; "
+        "(7) BOTTOM HOUSING: an open matte dark-graphite rounded-square tray with exactly the "
+        "SAME outline, size and corner radius as the top cover, so the two halves clearly snap "
+        "together into one box; inside the tray, small screw posts. Every internal part is "
+        "slightly smaller than the cover and fits within its footprint. The bottom housing is "
+        "flat underneath: NO clamp, NO strap, NO mount, NO bracket, NO cable, NO handlebar, no "
+        "other objects. The stack sits in the right half of the frame, top cover near the top, "
+        "bottom housing well above the bottom edge; the left half is empty background for "
+        "labels. Premium industrial-design render, soft studio lighting, realistic materials, "
+        "sharp focus. No text, no labels, no numbers, no logos, no watermarks, no people.")},
     "closing_riders": {"size": "1536x1024", "prompt": (
         "Wide cinematic photograph of two delivery riders on electric bikes riding calmly in "
         "a protected bike lane at golden hour in a Mediterranean city, cars passing at a safe "
