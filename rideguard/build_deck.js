@@ -224,7 +224,7 @@ These riders spend eight or more hours a day in traffic, with no safety technolo
     catAxisLineShow: false, valAxisMaxVal: 29, showLegend: false, objectName: "Market chart",
   });
   text(s, "2.7×", { x: 5.45, y: 3.0, w: 2.3, h: 1.0, fontSize: 54, bold: true, color: TEAL, fontFace: "Arial", objectName: "Growth number" });
-  text(s, "growth expected by 2034 in e-bike delivery, our first market", { x: 5.45, y: 4.05, w: 2.3, h: 1.6,
+  text(s, "growth expected by 2034 in e-bike delivery", { x: 5.45, y: 4.05, w: 2.3, h: 1.6,
     fontSize: 16, color: MUTED, objectName: "Growth label" });
   card(s, 8.3, 1.9, 4.43, 4.6, SLATE, "Danger card");
   s.addImage({ data: I.warnAmber, x: 8.7, y: 2.3, w: 0.55, h: 0.55, altText: "", objectName: "Warning icon" });
@@ -286,7 +286,7 @@ And the delivery fleets carry the risk and the insurance costs, but they have no
 `[1:30–2:00 · Our Solution]
 RideGuard is a clip-on safety device for any e-bike or scooter.
 It warns riders before a crash, calls for help after one, and gives fleets the data to prevent the next one.
-The radar watches the road behind the rider, and the handlebar light bar turns green, yellow or red as a car closes in.`);
+The radar watches the road behind the rider, and the handlebar light bar turns green, amber or red as a car closes in.`);
 
   // ===== 6. Solution: what's inside the device ===========================
   s = pres.addSlide({ masterName: "Content dark", sectionTitle: "2. Our Solution" });
@@ -381,7 +381,7 @@ Every near-miss makes the risk map better for everyone. Let me zoom in on each p
 
   // ===== 7. Solution ①: on the road (one near-miss) =========================
   s = pres.addSlide({ masterName: "Content light", sectionTitle: "2. Our Solution" });
-  heading(s, "2 · Our Solution", "One near-miss, end to end");
+  heading(s, "2 · Our Solution", "One near-miss, caught in time");
   tracker(s, 0);
   // Scene image (1536x1024 px) with numbered badges pinned to its features.
   const SX = 0.6, SY = 1.85, SH = 4.85, SW = SH * 1.5, SS = SW / 1536;
@@ -391,11 +391,11 @@ Every near-miss makes the risk map better for everyone. Let me zoom in on each p
   const steps6 = [
     ["Radar spots the car", "A car is closing fast in the lane the rider is about to cross", [780, 800]],
     ["The light turns red", "The rider waits instead of turning, and the rear light flashes at the driver", [830, 505]],
-    ["The cloud gets the event", "The fleet sees the near-miss live, and cities see where they cluster", [1365, 200]],
+    ["The cloud gets the event", "The near-miss is sent to the RideGuard cloud in real time", [1365, 200]],
   ];
   card(s, 8.25, SY, 4.48, SH, LIGHT, "Steps card");
   steps6.forEach(([h, d, [bx, by]], i) => {
-    const n = String(i + 1);
+    const n = "ABC"[i];
     // badge on the image
     s.addText(n, { shape: pres.shapes.OVAL, x: SX + bx * SS - 0.19, y: SY + by * SS - 0.19, w: 0.38, h: 0.38,
       fill: { color: AMBER }, line: { color: LIGHT, width: 1.5 }, color: INK, fontSize: 15, bold: true, fontFace: "Arial",
@@ -408,12 +408,12 @@ Every near-miss makes the risk map better for everyone. Let me zoom in on each p
     text(s, d, { x: 9.25, y: y + 0.5, w: 3.3, h: 0.85, fontSize: 15, color: MUTED, objectName: `Step ${n} text` });
   });
   s.addNotes(
-`[2:55–3:30 · Our Solution ① On the road]
+`[2:55–3:30 · Our Solution ① On the road: one near-miss, caught in time]
 Let me show you one near-miss from start to finish.
 A delivery rider is about to turn left at the next intersection, to reach a customer. To do that, they have to cross the car lane.
-1. What they can't see: a car coming up fast behind them, in their blind spot. RideGuard's rear radar sees it and measures its distance and closing speed.
-2. The handlebar light turns red. The rider waits instead of turning, and the rear light flashes at the driver. The car passes, and nothing happens.
-3. The event goes straight to the cloud.
+A. What they can't see: a car coming up fast behind them, in their blind spot. RideGuard's rear radar sees it and measures its distance and closing speed.
+B. The handlebar light turns red. The rider waits instead of turning, and the rear light flashes at the driver. The car passes, and nothing happens.
+C. The event goes straight to the cloud.
 Next: where that event goes.`);
 
   // ===== 8. Solution ②: in the cloud (architecture) =======================
@@ -461,28 +461,30 @@ It's secure from the device to the dashboard.`);
   s = pres.addSlide({ masterName: "Content light", sectionTitle: "2. Our Solution" });
   heading(s, "2 · Our Solution", "What a fleet manager sees");
   tracker(s, 2);
-  card(s, 0.6, 1.9, 7.9, 4.94, LIGHT, "Dashboard frame");
-  s.addImage({ path: photo("dashboard_screen"), x: 0.6, y: 1.9, w: 7.9, h: 4.94, altText:
-    "RideGuard fleet dashboard mockup: summary tiles (48 active riders, 17 near-misses today, 0 crashes, average safety score 82), a live map with riders, hot spots and a school speed zone, an alerts feed and a rider safety-score table",
-    objectName: "Dashboard screen" });
+  { const DK = 9.24 / 1334, DW = 1334 * DK, DH = 730 * DK;
+    card(s, 0.6, 1.85, DW, DH, LIGHT, "Dashboard frame");
+    s.addImage({ path: photo("dashboard_screen"), x: 0.6, y: 1.85, w: 1600 * DK, h: 1000 * DK,
+      sizing: { type: "crop", x: 238 * DK, y: 140 * DK, w: DW, h: DH }, altText:
+      "RideGuard fleet dashboard mockup: summary tiles (48 active riders, 17 near-misses today, 0 crashes, average safety score 82), a live map with riders, hot spots and a school speed zone, an alerts feed and a rider safety-score table",
+      objectName: "Dashboard screen" }); }
   [
     [I.mapdot, "Live map", "Every rider, hot spot and speed zone in real time"],
     [I.bell, "Instant alerts", "Near-misses, crashes and speeding as they happen"],
     [I.rank, "Safety scores", "Coach riders before something happens"],
     [I.route, "Speed zones", "Draw a zone once, and every device updates"],
   ].forEach(([ic, h, d], k) => {
-    const y = 1.95 + k * 1.2;
-    iconCircle(s, 8.9, y + 0.02, 0.6, TEAL, ic, h);
-    text(s, h, { x: 9.7, y, w: 3.05, h: 0.4, fontSize: 19, bold: true, color: INK, fontFace: "Arial", objectName: `${h} title` });
-    text(s, d, { x: 9.7, y: y + 0.42, w: 3.05, h: 0.62, fontSize: 15, color: MUTED, objectName: `${h} text` });
+    const y = 1.9 + k * 1.22;
+    iconCircle(s, 10.05, y + 0.02, 0.5, TEAL, ic, h);
+    text(s, h, { x: 10.7, y, w: 2.05, h: 0.36, fontSize: 17, bold: true, color: INK, fontFace: "Arial", objectName: `${h} title` });
+    text(s, d, { x: 10.7, y: y + 0.38, w: 2.05, h: 0.78, fontSize: 14, color: MUTED, objectName: `${h} text` });
   });
-  text(s, "Illustrative data", { x: 6.5, y: 6.88, w: 2.0, h: 0.25, fontSize: 10, color: MUTED, align: "right", objectName: "Data note" });
+  text(s, "Illustrative data", { x: 7.84, y: 1.5, w: 2.0, h: 0.28, fontSize: 11, color: MUTED, align: "right", objectName: "Data note" });
   s.addNotes(
 `[4:00–4:30 · Our Solution ③ On the dashboard]
 And this is what the fleet manager sees.
 At the top: active riders, near-misses today, crashes and the fleet's average safety score.
 The live map shows every rider, the hot spots and the speed zones. Here's Rider 12's near-miss from a minute ago.
-On the right, alerts as they happen, and every rider's safety score, so the fleet can coach riders before something happens.
+Next to it, alerts as they happen, and every rider's safety score, so the fleet can coach riders before something happens.
 Speed zones are drawn once, and every device updates remotely.
 (The numbers on screen are illustrative.)`);
 
@@ -512,7 +514,7 @@ Speed zones are drawn once, and every device updates remotely.
   ], { x: 0.6, y: 1.95, w: 12.13, colW: [2.2, 1.55, 1.7, 1.55, 1.55, 1.85, 1.73], rowH: 0.62,
     fontSize: 15, fontFace: "Calibri", valign: "middle", margin: [0.04, 0.1, 0.04, 0.14], border: { type: "solid", pt: 1, color: HEX.bg }, objectName: "Competition table" });
   iconCircle(s, 0.6, 5.95, 0.6, AMBER, I.bulb, "Takeaway");
-  text(s, "Only RideGuard combines rider alerts, crash response, speed zones and fleet data, on any bike, for under $100.",
+  text(s, "Only RideGuard combines alerts, crash response, speed zones and fleet data, on any bike, under $100.",
     { x: 1.4, y: 5.92, w: 11.3, h: 0.66, fontSize: 18, bold: true, color: INK, valign: "middle", objectName: "Takeaway text" });
   s.addNotes(
 `[4:30–5:10 · Competition]
@@ -565,16 +567,16 @@ And fifth, it's secure by design: signed updates, encryption and tamper detectio
     const x = 0.6 + i * 3.1, key = i === 1;
     text(s, when, { x, y: 1.95, w: 2.85, h: 0.35, fontSize: 14, bold: true, charSpacing: 2, color: key ? INK : TEAL, objectName: `Phase ${i + 1} when` });
     s.addShape(pres.shapes.OVAL, { x: x + 0.02, y: 2.4, w: 0.3, h: 0.3, fill: { color: key ? AMBER : TEAL }, line: { color: BG, width: 3 }, objectName: `Phase ${i + 1} dot` });
-    card(s, x, 2.95, 2.85, 3.25, key ? AMBER : LIGHT, `Phase ${i + 1} card`);
+    card(s, x, 2.95, 2.85, 2.6, key ? AMBER : LIGHT, `Phase ${i + 1} card`);
     text(s, h, { x: x + 0.25, y: 3.15, w: 2.4, h: 0.45, fontSize: 20, bold: true, color: INK, fontFace: "Arial", objectName: `Phase ${i + 1} title` });
     text(s, items.map((t, k) => ({ text: t, options: { bullet: { indent: 14 }, breakLine: k < items.length - 1 } })),
-      { x: x + 0.25, y: 3.7, w: 2.45, h: 2.4, fontSize: 14, color: key ? INK : MUTED, paraSpaceAfter: 6, objectName: `Phase ${i + 1} list` });
+      { x: x + 0.25, y: 3.7, w: 2.45, h: 1.75, fontSize: 14, color: key ? INK : MUTED, paraSpaceAfter: 6, objectName: `Phase ${i + 1} list` });
   });
-  iconCircle(s, 0.6, 6.33, 0.5, AMBER, I.bulb, "Proof point");
+  iconCircle(s, 0.6, 5.93, 0.5, AMBER, I.bulb, "Proof point");
   text(s, [
     { text: "Key proof point: ", options: { bold: true, color: INK } },
     { text: "the Tel Aviv pilot’s data feeds certification, the first sales and the seed round.", options: { color: INK } },
-  ], { x: 1.25, y: 6.3, w: 11.4, h: 0.55, fontSize: 17, valign: "middle", objectName: "Proof point text" });
+  ], { x: 1.25, y: 5.9, w: 11.4, h: 0.55, fontSize: 17, valign: "middle", objectName: "Proof point text" });
   s.addNotes(
 `[After the live demo, ~45 s · Roadmap]
 In the next three months: a working prototype and first conversations with delivery fleets like Wolt and local couriers.
