@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Generate photoreal concept images for the RideGuard pitch deck via the OpenAI Images API.
+
+Images are cached in ./assets/photos; an existing file is regenerated only with --force
+or when named explicitly. Images with a "ref" use the edits endpoint from the referenced
+image so the device design stays consistent. build_deck.js picks the files up.
+
+    export OPENAI_API_KEY="sk-..."
+    python3 generate_images.py               # missing images only
+    python3 generate_images.py device_rear   # (re)generate named image(s)
+"""
+import argparse, base64, os, sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import requests
+
+ROOT = Path(__file__).resolve().parent
+PHOTOS = ROOT / "assets" / "photos"
+API = "https://api.openai.com/v1/images"
+MODEL = os.environ.get("OPENAI_IMAGE_MODEL", "gpt-image-2")
+
+NO_TEXT = ("Absolutely no text, letters, numbers, logos, brand names, labels or "
+           "watermarks anywhere in the image.")
+STUDIO = ("Soft muted slate blue-grey seamless studio background, soft diffused light, "
+          "gentle shadow, premium consumer-electronics product photography, photorealistic.")
+DEVICE = ("a compact clip-on safety unit about the size of a bike computer: a rounded "
+          "rectangular matte graphite body with a slim horizontal light bar on top made of "
+          "small LED segments glowing green, amber and red from left to right, one small "
+          "round button, and a rubber quick-release strap clamp")
+
+IMAGES = {
+    "title_rider": {"size": "1536x1024", "prompt": (
+        "Cinematic photo of a food-delivery rider on an electric bike with an insulated "
+        "delivery box, riding along a modern Mediterranean city street at blue hour, seen "
+        "from behind at a three-quarter angle. A small bright red rear safety light on the "
+        "seat post is glowing. Car headlights soft and blurred in the traffic behind. "
+        "Palm trees and white low-rise buildings, wet asphalt reflections, cool slate-blue "
+        "and teal tones with warm amber accents. Rider's face not visible, generic plain "
+        f"helmet and jacket. Composition leaves the left half calm and uncluttered. {NO_TEXT}")},
+    "street_scooters": {"size": "1536x1024", "prompt": (
+        "Editorial photograph of a busy Mediterranean city street in late afternoon: several "
+        "delivery couriers on electric scooters and e-bikes with insulated delivery boxes "
+        "squeezing between cars, a city bus and a white van close to an intersection. "
+        "Tense, crowded and realistic. White low-rise buildings, a few palm trees, slight "
+        "motion blur on traffic, muted cool tones. Riders seen from behind, faces not "
+        f"visible, generic helmets. Photorealistic. {NO_TEXT}")},
+    "device_handlebar": {"size": "1536x1024", "prompt": (
+        f"Close-up product photograph of {DEVICE}, mounted in the centre of the handlebar "
+        "of a modern black electric bike. The unit is the hero: large and razor-sharp in "
+        "the right half of the frame, three-quarter view so the glowing LED light bar is "
+        "clearly visible. Handlebar grips falling into soft focus. The left third of the "
+        f"frame is empty background. {STUDIO} {NO_TEXT}")},
+    "device_rear": {"size": "1024x1024", "ref": "device_handlebar", "prompt": (
+        "Product photograph of the matching rear unit from the same product family as the "
+        "device in the reference image: same matte graphite material, rounded shape and "
+        "rubber strap clamp, mounted on the seat post of a black electric bike, facing the "
+        "camera. Its face has a smooth dark flat radar window in the upper half and a wide "
+        "glowing red LED tail light in the lower half. Three-quarter view, razor sharp. "
+        f"{STUDIO} {NO_TEXT}")},
+    "closing_riders": {"size": "1536x1024", "prompt": (
+        "Wide cinematic photograph of two delivery riders on electric bikes riding calmly in "
+        "a protected bike lane at golden hour in a Mediterranean city, cars passing at a safe "
+        "distance, warm sunlight with soft slate-blue shadows, hopeful and calm mood, seen "
+        "from behind and slightly to the side, faces not visible, generic helmets and "
+        f"delivery boxes. Generous empty sky in the upper half. Photorealistic. {NO_TEXT}")},
+}
+
+def generate(name, spec):
+    h = {"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}
+    ref = spec.get("ref")
+    if ref:
+        with open(PHOTOS / f"{ref}.png", "rb") as fh:
+            r = requests.post(f"{API}/edits", headers=h, timeout=600,
+                              data={"model": MODEL, "prompt": spec["prompt"], "size": spec["size"],
+                                    "quality": "high", "n": "1"},
+                              files={"image": (f"{ref}.png", fh, "image/png")})
+    else:
+        r = requests.post(f"{API}/generations", headers=h, timeout=600, json={
+            "model": MODEL, "prompt": spec["prompt"], "size": spec["size"],
+            "quality": "high", "n": 1})
+    if r.status_code != 200:
+        raise RuntimeError(f"{name}: HTTP {r.status_code} {r.text[:300]}")
+    d = r.json()["data"][0]
+    raw = base64.b64decode(d["b64_json"]) if "b64_json" in d else requests.get(d["url"]).content
+    (PHOTOS / f"{name}.png").write_bytes(raw)
+    print("wrote", name, flush=True)
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("names", nargs="*")
+    ap.add_argument("--force", action="store_true")
+    a = ap.parse_args()
+    if not os.environ.get("OPENAI_API_KEY"):
+        sys.exit("OPENAI_API_KEY is not set")
+    PHOTOS.mkdir(parents=True, exist_ok=True)
+    todo = [n for n in (a.names or IMAGES)
+            if a.names or a.force or not (PHOTOS / f"{n}.png").exists()]
+    first = [n for n in todo if not IMAGES[n].get("ref")]
+    later = [n for n in todo if IMAGES[n].get("ref")]
+    fails = 0
+    for batch in (first, later):
+        with ThreadPoolExecutor(5) as ex:
+            for n, f in [(n, ex.submit(generate, n, IMAGES[n])) for n in batch]:
+                try: f.result()
+                except Exception as e: fails += 1; print("FAILED", e, file=sys.stderr)
+    sys.exit(1 if fails else 0)
+
+if __name__ == "__main__":
+    main()
