@@ -113,6 +113,13 @@ IMAGES = {
         "realistic materials, sharp focus. Smooth slate blue-gray gradient background. Leave "
         "empty space on the left third for labels. No text, no labels, no numbers, no logos, "
         "no watermarks, no people, no hands. Landscape.")},
+    # Demo slide (final): the exploded column alone, handlebar unit and cable removed
+    "exploded_column": {"size": "1536x1024", "ref": "exploded_view", "prompt": (
+        "Edit the reference image: completely remove the small separate handlebar unit at the "
+        "lower left (the square with the green-amber-red LED bar and round button) and its black "
+        "cable, filling that area with the same smooth slate blue-gray background. Keep the "
+        "vertical exploded column on the right EXACTLY as it is, same position, size, parts, "
+        "lighting and camera angle. Nothing new added. No text, no labels, no logos.")},
     "closing_riders": {"size": "1536x1024", "prompt": (
         "Wide cinematic photograph of two delivery riders on electric bikes riding calmly in "
         "a protected bike lane at golden hour in a Mediterranean city, cars passing at a safe "

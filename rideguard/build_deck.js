@@ -371,20 +371,20 @@ And fifth, it's secure by design: signed updates, encryption and tamper detectio
   text(s, "Six parts, under $70 to build", { x: 0.6, y: 1.68, w: 4.0, h: 0.36, fontSize: 18, color: MIST, objectName: "Subtitle" });
   // Exploded render: 1536x1024 px placed at (IX, IY), IS inches per pixel; soft slate fades blend its edges.
   const IX = 4.6, IY = 1.68, IW = W - IX, IS = IW / 1536, IH = 1024 * IS;
-  s.addImage({ path: photo("exploded_view"), x: IX, y: IY, w: IW, h: IH, altText:
-    "Exploded concept render of the RideGuard rear unit (cover with radar window and red tail light, radar board, processor board, LTE and GPS module, motion sensor, battery, seat-post housing) and the cabled handlebar unit with its LED bar and button",
+  s.addImage({ path: photo("exploded_column"), x: IX, y: IY, w: IW, h: IH, altText:
+    "Exploded concept render of the RideGuard unit: cover with radar window and red tail light, radar board, processor board, LTE and GPS module, motion sensor, battery and seat-post housing",
     objectName: "Exploded render" });
   s.addImage({ data: fadeEdgeL, x: IX, y: IY, w: 1.6, h: IH, altText: "", objectName: "Left fade" });
   s.addImage({ data: fadeEdgeT, x: IX, y: IY, w: IW, h: 0.8, altText: "", objectName: "Top fade" });
   s.addImage({ data: fadeEdgeB, x: IX, y: 6.6, w: IW, h: 0.9, altText: "", objectName: "Bottom fade" });
   const px = (x, y) => [IX + x * IS, IY + y * IS];
   [
+    ["Tail light + radar window", "flashes at dangerous drivers", px(858, 170)],
     ["24 GHz radar", "sees cars coming from behind", px(885, 330)],
     ["ESP32 processor", "decides what’s a threat", px(935, 410)],
     ["LTE + GPS module", "sends location and alerts", px(868, 502)],
     ["Motion sensor", "detects crashes and falls", px(902, 582)],
     ["Backup battery", "keeps working if the bike dies", px(885, 640)],
-    ["Handlebar unit", "lights, buzzer, “I’m OK” button", px(345, 800)],
   ].forEach(([name, desc, [tx, ty]], i) => {
     const y = 2.25 + i * 0.7;
     text(s, [
