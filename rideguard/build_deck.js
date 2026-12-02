@@ -274,12 +274,12 @@ The radar watches the road behind the rider, and the handlebar light bar turns g
   // Scene image (1536x1024 px) with numbered badges pinned to its features.
   const SX = 0.6, SY = 1.85, SH = 4.85, SW = SH * 1.5, SS = SW / 1536;
   s.addImage({ path: photo("solution_scene"), x: SX, y: SY, w: SW, h: SH, altText:
-    "Top-down street scene of a near-hit: a delivery rider swerves left out of the bike lane while a car, highlighted in red, closes in from the left-rear blind spot; radar waves spread backward from the bike and reach the car; the handlebar device glows red and streams data to a cloud",
+    "Top-down street scene: a delivery rider about to turn left across the car lane at an intersection, while a car, highlighted in red, comes up fast behind and to the left; radar waves spread backward from the bike to the car; the handlebar device and rear light glow red and data streams to a cloud",
     objectName: "Solution scene" });
   const steps6 = [
-    ["Radar spots the car", "Waves from the rear unit measure the car’s distance and closing speed", [400, 650]],
-    ["The light turns red", "The rider is warned in time, and the rear light flashes at the driver", [655, 395]],
-    ["The cloud gets the event", "The fleet sees the near-miss live, and cities see where they cluster", [1300, 220]],
+    ["Radar spots the car", "A car is closing fast in the lane the rider is about to cross", [780, 800]],
+    ["The light turns red", "The rider waits instead of turning, and the rear light flashes at the driver", [830, 505]],
+    ["The cloud gets the event", "The fleet sees the near-miss live, and cities see where they cluster", [1365, 200]],
   ];
   card(s, 8.25, SY, 4.48, SH, LIGHT, "Steps card");
   steps6.forEach(([h, d, [bx, by]], i) => {
@@ -298,8 +298,9 @@ The radar watches the road behind the rider, and the handlebar light bar turns g
   s.addNotes(
 `[2:10–3:00 · Our Solution: one near-miss, end to end]
 Let me show you one near-miss from start to finish.
-1. A delivery rider swerves left out of the bike lane, without seeing the car coming up fast in their left-rear blind spot. RideGuard's rear radar sees it and measures its distance and closing speed.
-2. The handlebar light turns red, so the rider is warned in time, and the rear light flashes at the driver.
+A delivery rider is about to turn left at the next intersection, to reach a customer. To do that, they have to cross the car lane.
+1. What they can't see: a car coming up fast behind them, in their blind spot. RideGuard's rear radar sees it and measures its distance and closing speed.
+2. The handlebar light turns red. The rider waits instead of turning, and the rear light flashes at the driver. The car passes, and nothing happens.
 3. The event goes straight to the cloud.
 That one event creates value for three customers:
 RIDERS get radar rear-collision and blind-spot warnings on the handlebar, a rear light that flashes at dangerous drivers, automatic crash alerts with location, and speed-zone warnings near schools and sidewalks.
