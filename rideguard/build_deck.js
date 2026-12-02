@@ -587,6 +587,33 @@ The Tel Aviv pilot is the key proof point: its data feeds certification, the fir
 
 Closing line: Cars got smart safety decades ago. RideGuard brings it to the two-wheelers that need it most, starting with the riders who deliver our dinner. Thank you.`);
 
+  // ===== 14. Q&A ===========================================================
+  pres.addSection({ title: "Closing" });
+  s = pres.addSlide({ masterName: "Full bleed", sectionTitle: "Closing" });
+  text(s, "Q&A", { x: 0.6, y: 2.45, w: 12.13, h: 2.1, fontSize: 140, bold: true, color: LIGHT, fontFace: "Arial",
+    align: "center", valign: "middle", objectName: "Q&A" });
+  s.addNotes(
+`[Q&A · 3 min]
+Prepared answers:
+"Why won't Rider Dome or Drover just do this?" They're built on cameras and aimed at motorcycles or shared scooters. Our low-cost radar approach that fits any e-bike is a different product at a different price.
+"How do you deal with false alarms?" Firmware filtering using the bike's own speed and turning, then tuning with real data from the pilot.
+"Who pays?" Fleets pay a subscription; insurers can subsidize devices in exchange for data and lower claims.
+"Why no camera?" Cost, night performance and privacy. Cameras come as an upgrade.
+On market size: estimates vary a lot between research firms (about $28B to $68B for the global e-bike market in 2025). That's why the pitch uses the delivery-segment figure, which is one firm's estimate.`);
+
+  // ===== 15. Thank you =====================================================
+  s = pres.addSlide({ masterName: "Full bleed", sectionTitle: "Closing" });
+  s.addImage({ path: photo("closing_riders"), x: 0, y: 0, w: W, h: 7.5, sizing: { type: "cover", w: W, h: 7.5 },
+    altText: "Two delivery riders on e-bikes in a protected bike lane at golden hour", objectName: "Closing photo" });
+  s.addImage({ data: fadeTop, x: 0, y: 0, w: W, h: 7.5, altText: "", objectName: "Shade" });
+  text(s, "Thank you", { x: 0.6, y: 0.75, w: 12.13, h: 1.4, fontSize: 80, bold: true, color: LIGHT, fontFace: "Arial",
+    align: "center", valign: "middle", objectName: "Thank you" });
+  text(s, "RideGuard  ·  Smart safety for the riders who need it most", { x: 0.6, y: 2.2, w: 12.13, h: 0.5, fontSize: 22,
+    bold: true, color: AMBER, align: "center", valign: "middle", objectName: "Sign-off" });
+  text(s, "Ahmad", { x: 0.6, y: 2.75, w: 12.13, h: 0.4, fontSize: 18, color: LIGHT, align: "center", valign: "middle",
+    objectName: "Presenter" });
+  s.addNotes("Thank you.");
+
   await pres.writeFile({ fileName: OUT });
   const { applyTheme } = require(APPLY_THEME);
   await applyTheme(OUT, THEME);
