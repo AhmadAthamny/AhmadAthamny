@@ -90,8 +90,13 @@ function text(slide, t, o) {
   slide.addText(t, Object.assign({ isTextBox: true, margin: 0, valign: "top" }, o));
 }
 
-function heading(slide, eyebrow, title) {
-  slide.addText(eyebrow, { placeholder: "eyebrow" });
+// Section header: a filled pill ("1 · The Challenge") above the slide title.
+const LIGHT_L = { dark: false, x: 0.6 }, DARK_L = { dark: true, x: 0.6 }, IMG_LEFT_L = { dark: false, x: 6.2 };
+function heading(slide, section, title, at = LIGHT_L) {
+  const w = 0.5 + section.length * 0.165;
+  slide.addText(section, { shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.25, x: at.x, y: 0.4, w, h: 0.52,
+    fill: { color: at.dark ? AMBER : TEAL }, line: { type: "none" }, color: at.dark ? INK : LIGHT,
+    fontSize: 20, bold: true, fontFace: "Arial", align: "center", valign: "middle", margin: 0, objectName: "Section header" });
   slide.addText(title, { placeholder: "title" });
 }
 
@@ -102,9 +107,7 @@ function layout(title, dark, x, w, titleH = 0.9) {
     title,
     background: { color: dark ? HEX.slate : HEX.bg },
     objects: [
-      { placeholder: { options: { name: "eyebrow", type: "body", x, y: 0.42, w, h: 0.32, fontSize: 13,
-        bold: true, charSpacing: 2, color: dark ? AMBER : TEAL, margin: 0, valign: "top", align: "left" }, text: "" } },
-      { placeholder: { options: { name: "title", type: "title", x, y: 0.78, w, h: titleH, fontSize: 32,
+      { placeholder: { options: { name: "title", type: "title", x, y: 1.1, w, h: titleH, fontSize: 32,
         bold: true, color: fg, margin: 0, valign: "top", align: "left", fontFace: "Arial" }, text: "" } },
       { text: { text: "RideGuard  ·  Pitch 2026", options: { x: dark && x > 1 ? x : 0.6, y: 7.0, w: 4, h: 0.3,
         fontSize: 10, color: dark ? MIST : MUTED, margin: 0 } } },
@@ -162,14 +165,14 @@ Hi, I'm Ahmad, and this is RideGuard: smart safety for the riders who need it mo
   s = pres.addSlide({ masterName: "Image left light", sectionTitle: "1. The Challenge" });
   s.addImage({ path: photo("street_scooters"), x: 0, y: 0, w: 5.8, h: 7.5, sizing: { type: "cover", w: 5.8, h: 7.5 },
     altText: "Delivery riders on scooters squeezing between a bus, a van and cars", objectName: "Street photo" });
-  heading(s, "1 · THE CHALLENGE", "About 10 Israelis are hurt on e‑scooters every day");
+  heading(s, "1 · The Challenge", "About 10 Israelis are hurt on e‑scooters every day", IMG_LEFT_L);
   const stats = [
     ["3,912", RED, "scooter-riding casualties treated by Magen David Adom in 2025, about 10 a day"],
     ["16–24", INK, "age of the largest group: young men, the typical delivery rider"],
     ["8+ hrs", INK, "a day in traffic for delivery riders, with no safety technology at all"],
   ];
   stats.forEach(([n, col, label], i) => {
-    const y = 2.35 + i * 1.3;
+    const y = 2.6 + i * 1.25;
     if (i) s.addShape(pres.shapes.LINE, { x: 6.2, y: y - 0.15, w: 6.53, h: 0, line: { color: MIST, width: 1 }, objectName: `Rule ${i}` });
     text(s, n, { x: 6.2, y, w: 2.7, h: 0.95, fontSize: 46, bold: true, color: col, fontFace: "Arial",
       valign: "middle", objectName: `Stat ${i + 1} number` });
@@ -185,7 +188,7 @@ These riders spend eight or more hours a day in traffic, with no safety technolo
 
   // ===== 3. Challenge: market + danger ====================================
   s = pres.addSlide({ masterName: "Content light", sectionTitle: "1. The Challenge" });
-  heading(s, "1 · THE CHALLENGE", "Delivery is booming while roads get deadlier");
+  heading(s, "1 · The Challenge", "Delivery is booming while roads get deadlier");
   card(s, 0.6, 1.9, 7.4, 4.6, LIGHT, "Market card");
   text(s, "E-bike delivery market, global (US$ billions)", { x: 0.95, y: 2.15, w: 6.7, h: 0.4, fontSize: 18,
     bold: true, color: INK, objectName: "Chart title" });
@@ -215,7 +218,7 @@ At the same time, 2025 was the deadliest year on Israel's roads in two decades.
 
   // ===== 4. Challenge: the gap ============================================
   s = pres.addSlide({ masterName: "Content dark", sectionTitle: "1. The Challenge" });
-  heading(s, "1 · THE CHALLENGE", "Cars got safety tech. E-bikes got nothing.");
+  heading(s, "1 · The Challenge", "Cars got safety tech. E-bikes got nothing.", DARK_L);
   const features = ["Blind-spot warnings", "Automatic emergency calls", "Driver monitoring"];
   [["CARS", I.car, I.check, "Has "], ["E-BIKES & SCOOTERS", I.rider, I.cross, "No "]].forEach(([lab, ic, mark, pre], c) => {
     const x = 0.6 + c * 6.23;
@@ -244,13 +247,13 @@ And the delivery fleets carry the risk and the insurance costs, but they have no
   s = pres.addSlide({ masterName: "Image right dark", sectionTitle: "2. Our Solution" });
   s.addImage({ path: photo("device_handlebar"), x: 6.5, y: 0, w: W - 6.5, h: 7.5, sizing: { type: "cover", w: W - 6.5, h: 7.5 },
     altText: "RideGuard concept: a clip-on unit with a green-to-red LED bar on an e-bike handlebar", objectName: "Device photo" });
-  heading(s, "2 · OUR SOLUTION", "One clip-on device for any e-bike or scooter");
+  heading(s, "2 · Our Solution", "One clip-on device for any e-bike or scooter", DARK_L);
   [
     [I.warn, "Warns before a crash", "Radar spots cars closing in from behind and in blind spots"],
     [I.sos, "Calls for help after one", "Automatic crash alert with the rider’s location"],
     [I.chart, "Helps prevent the next one", "Every near-miss and incident reaches the fleet’s dashboard"],
   ].forEach(([ic, h, d], i) => {
-    const y = 2.55 + i * 1.3;
+    const y = 2.8 + i * 1.22;
     iconCircle(s, 0.6, y, 0.8, AMBER, ic, `Benefit ${i + 1}`);
     text(s, h, { x: 1.65, y: y - 0.04, w: 4.6, h: 0.45, fontSize: 22, bold: true, color: LIGHT, fontFace: "Arial", objectName: `Benefit ${i + 1} title` });
     text(s, d, { x: 1.65, y: y + 0.44, w: 4.6, h: 0.7, fontSize: 16, color: MIST, objectName: `Benefit ${i + 1} text` });
@@ -264,7 +267,7 @@ The radar watches the road behind the rider, and the handlebar light bar turns g
 
   // ===== 6. Solution: who it serves =======================================
   s = pres.addSlide({ masterName: "Content light", sectionTitle: "2. Our Solution" });
-  heading(s, "2 · OUR SOLUTION", "Built for riders, fleets, insurers and cities");
+  heading(s, "2 · Our Solution", "Built for riders, fleets, insurers and cities");
   [
     [I.rider, TEAL, "Riders", ["Rear-collision and blind-spot warnings on the handlebar",
       "A rear light that flashes at dangerous drivers", "Automatic crash alerts with location",
@@ -289,7 +292,7 @@ And for insurers and cities: real riding-risk data and maps of danger hot spots.
   // ===== 7. Competition table =============================================
   pres.addSection({ title: "3. Competition & Unique Value" });
   s = pres.addSlide({ masterName: "Content light", sectionTitle: "3. Competition & Unique Value" });
-  heading(s, "3 · COMPETITION", "Others cover a piece. RideGuard covers it all.");
+  heading(s, "3 · Competition", "Others cover a piece. RideGuard covers it all.");
   const Y = "✓", N = "✗";
   const hdr = ["Product", "Rear alerts", "Crash response", "Speed zones", "Fleet data", "Fits any bike", "Price"];
   const rows = [
@@ -321,7 +324,7 @@ Each covers one or two pieces. RideGuard is the only one that combines alerts, c
 
   // ===== 8. Unique value ==================================================
   s = pres.addSlide({ masterName: "Content dark", sectionTitle: "3. Competition & Unique Value" });
-  heading(s, "3 · UNIQUE VALUE", "Why RideGuard wins");
+  heading(s, "3 · Unique Value", "Why RideGuard wins", DARK_L);
   card(s, 0.6, 1.95, 4.5, 4.6, AMBER, "Price card", { shadow: false });
   text(s, "PRICE", { x: 0.95, y: 2.25, w: 3.8, h: 0.35, fontSize: 14, bold: true, charSpacing: 3, color: INK, objectName: "Price eyebrow" });
   text(s, "<$100", { x: 0.95, y: 2.65, w: 3.8, h: 1.05, fontSize: 60, bold: true, color: INK, fontFace: "Arial", objectName: "Price" });
@@ -349,67 +352,10 @@ Second, price: it costs about 50 to 70 dollars to build, so we sell it under 100
 Third, it works on any bike. Fourth, we're radar first: it works at night, in rain and in glare, with no privacy problems from filming people.
 And fifth, it's secure by design: signed updates, encryption and tamper detection.`);
 
-  // ===== 9. How it works ==================================================
-  pres.addSection({ title: "4. Demo" });
-  s = pres.addSlide({ masterName: "Content light", sectionTitle: "4. Demo" });
-  heading(s, "4 · DEMO: HOW IT WORKS", "From radar to rider to dashboard");
-  card(s, 0.6, 1.9, 4.6, 4.75, SLATE, "Rear unit frame");
-  if (fs.existsSync(photo("device_rear"))) {
-    s.addImage({ path: photo("device_rear"), x: 0.75, y: 2.05, w: 4.3, h: 3.9, sizing: { type: "cover", w: 4.3, h: 3.9 },
-      altText: "RideGuard concept: rear unit with radar window and red tail light on a seat post", objectName: "Rear unit photo" });
-  }
-  text(s, "Rear unit: radar + tail light (concept render)", { x: 0.85, y: 6.08, w: 4.1, h: 0.4, fontSize: 14,
-    color: MIST, valign: "middle", objectName: "Rear unit caption" });
-  const steps = [
-    [I.radar, "Sense", "The radar measures each car’s distance and closing speed"],
-    [I.chip, "Compute", "The ESP32 turns that into seconds until impact"],
-    [I.bell, "Warn", "Handlebar LEDs go green → yellow → red, the buzzer sounds, the rear light flashes"],
-    [I.cloud, "Report", "The cellular module sends every event to the cloud dashboard"],
-  ];
-  s.addShape(pres.shapes.LINE, { x: 5.95, y: 2.4, w: 0, h: 3.55, line: { color: MIST, width: 2 }, objectName: "Flow line" });
-  steps.forEach(([ic, h, d], i) => {
-    const y = 1.95 + i * 1.18;
-    iconCircle(s, 5.6, y + 0.05, 0.7, i === 2 ? AMBER : TEAL, ic, h);
-    text(s, `${i + 1}  ${h}`, { x: 6.6, y, w: 6.1, h: 0.42, fontSize: 20, bold: true, color: INK, fontFace: "Arial", objectName: `Step ${i + 1} title` });
-    text(s, d, { x: 6.6, y: y + 0.42, w: 6.1, h: 0.6, fontSize: 16, color: MUTED, objectName: `Step ${i + 1} text` });
-  });
-  s.addNotes(
-`[4:15–4:40 · Demo: how it works]
-How does it work, in one sentence? The radar measures each car's distance and closing speed, the ESP32 turns that into seconds until impact, and the cellular module sends every event to the cloud dashboard.
-Let me show you.`);
-
-  // ===== 10. Live demo ====================================================
-  s = pres.addSlide({ masterName: "Content dark", sectionTitle: "4. Demo" });
-  heading(s, "4 · LIVE DEMO", "Three moments, live on stage");
-  [
-    ["01", "Approaching car", "Roll a cart toward the radar.", "LEDs go green → yellow → red, the buzzer sounds and the rear light flashes."],
-    ["02", "Crash", "Drop or shake the unit.", "A 30-second “I’m OK” countdown starts. No press, and a crash alert with location appears on the dashboard."],
-    ["03", "Dashboard", "Open the fleet view.", "The near-miss log, the rider score updating, and a speed zone drawn on the map."],
-  ].forEach(([n, h, act, see], i) => {
-    const x = 0.6 + i * 4.14;
-    card(s, x, 1.95, 3.85, 4.1, LIGHT, `Demo ${n} card`, { transparency: 90, shadow: false });
-    text(s, n, { x: x + 0.35, y: 2.2, w: 1.5, h: 0.75, fontSize: 40, bold: true, color: AMBER, fontFace: "Arial", objectName: `Demo ${n} number` });
-    text(s, h, { x: x + 0.35, y: 3.0, w: 3.2, h: 0.5, fontSize: 22, bold: true, color: LIGHT, fontFace: "Arial", objectName: `Demo ${n} title` });
-    text(s, [
-      { text: "Do: ", options: { bold: true, color: TEAL_LT } }, { text: act, options: { color: LIGHT, breakLine: true } },
-      { text: "See: ", options: { bold: true, color: TEAL_LT } }, { text: see, options: { color: LIGHT } },
-    ], { x: x + 0.35, y: 3.65, w: 3.2, h: 2.25, fontSize: 16, paraSpaceAfter: 10, objectName: `Demo ${n} text` });
-  });
-  s.addImage({ data: I.chipMist, x: 0.6, y: 6.33, w: 0.36, h: 0.36, altText: "", objectName: "Prototype icon" });
-  text(s, "Prototype: ESP32 · radar · motion sensor · handlebar LEDs · buzzer · cellular module",
-    { x: 1.1, y: 6.3, w: 11.6, h: 0.42, fontSize: 16, color: MIST, valign: "middle", objectName: "Prototype parts" });
-  s.addNotes(
-`[4:40–6:00 · Live demo]
-(Prototype on stage: ESP32, radar, motion sensor, handlebar LEDs. Dashboard on screen.)
-1. Approaching car: roll a cart or bike toward the radar. The LEDs go green, yellow, red, the buzzer sounds and the rear light flashes.
-2. Crash: drop or shake the unit. The 30-second "I'm OK" countdown starts. Don't press it, and the crash alert with the location appears live on the dashboard.
-3. Dashboard: show the near-miss log, the rider score updating, and a speed zone drawn on the map.
-TIP: the radar is tuned for vehicles, so a person walking toward it may not trigger it reliably. Use something faster, and keep a recorded video as a backup.`);
-
-  // ===== 11. Roadmap ======================================================
-  pres.addSection({ title: "5. Roadmap" });
-  s = pres.addSlide({ masterName: "Content light", sectionTitle: "5. Roadmap" });
-  heading(s, "5 · ROADMAP", "From prototype to European cities in two years");
+  // ===== 9. Roadmap ======================================================
+  pres.addSection({ title: "4. Roadmap" });
+  s = pres.addSlide({ masterName: "Content light", sectionTitle: "4. Roadmap" });
+  heading(s, "4 · Roadmap", "From prototype to European cities in two years");
   const phases = [
     ["MONTHS 0–3", "Prototype", ["Working prototype", "First talks with delivery fleets (Wolt, local couriers)"]],
     ["MONTHS 3–6", "Tel Aviv pilot", ["50 bikes with one Tel Aviv fleet", "Measure near-misses, crashes and rider feedback"]],
@@ -432,26 +378,14 @@ TIP: the radar is tuned for vehicles, so a person walking toward it may not trig
     { text: "the Tel Aviv pilot’s data feeds certification, the first sales and the seed round.", options: { color: INK } },
   ], { x: 1.25, y: 6.3, w: 11.4, h: 0.55, fontSize: 17, valign: "middle", objectName: "Proof point text" });
   s.addNotes(
-`[6:00–6:45 · Roadmap]
+`[4:15–5:00 · Roadmap]
 In the next three months: a working prototype and first conversations with delivery fleets like Wolt and local couriers.
 Months 3 to 6: a pilot on 50 bikes with one Tel Aviv fleet, measuring near-misses, crashes and rider feedback.
 Months 6 to 12: certification, an event-camera version, our first paying fleets, and a seed round.
 In year two: our first insurer partnership, expansion to European delivery cities, and a Pro camera module.
-The Tel Aviv pilot is the key proof point: its data feeds certification, the first sales and the seed round.`);
+The Tel Aviv pilot is the key proof point: its data feeds certification, the first sales and the seed round.
 
-  // ===== 12. Closing ======================================================
-  s = pres.addSlide({ masterName: "Full bleed", sectionTitle: "5. Roadmap" });
-  s.addImage({ path: photo("closing_riders"), x: 0, y: 0, w: W, h: 7.5, sizing: { type: "cover", w: W, h: 7.5 },
-    altText: "Two delivery riders on e-bikes in a protected bike lane at golden hour", objectName: "Closing photo" });
-  s.addImage({ data: fadeTop, x: 0, y: 0, w: W, h: 7.5, altText: "", objectName: "Shade" });
-  text(s, "“Cars got smart safety decades ago. RideGuard brings it to the two-wheelers that need it most, starting with the riders who deliver our dinner.”",
-    { x: 1.2, y: 0.75, w: 10.93, h: 1.9, fontSize: 28, bold: true, color: LIGHT, align: "center", valign: "middle", fontFace: "Arial", objectName: "Closing line" });
-  text(s, "RideGuard  ·  Thank you", { x: 1.2, y: 2.8, w: 10.93, h: 0.55, fontSize: 22, bold: true, color: AMBER,
-    align: "center", charSpacing: 2, objectName: "Sign-off" });
-  s.addNotes(
-`[6:45–7:00 · Closing]
-Cars got smart safety decades ago. RideGuard brings it to the two-wheelers that need it most, starting with the riders who deliver our dinner.
-Thank you.`);
+Closing line: Cars got smart safety decades ago. RideGuard brings it to the two-wheelers that need it most, starting with the riders who deliver our dinner. Thank you.`);
 
   await pres.writeFile({ fileName: OUT });
   const { applyTheme } = require(APPLY_THEME);
